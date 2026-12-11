@@ -103,6 +103,9 @@ export async function POST(request) {
       return idByName.get(key);
     };
 
+    // Leads grouped by assigned RM, emailed once all rows are saved
+    const leadsByRm = new Map();
+
     // Insert each lead row
     let duplicateCount = []
     let rowIndex = 1; // Start from 1 to account for header row
@@ -184,8 +187,19 @@ export async function POST(request) {
           },
         });
       }
+      if (lead_data && rm_user_id) {
+        if (!leadsByRm.has(rm_user_id)) leadsByRm.set(rm_user_id, []);
+        leadsByRm.get(rm_user_id).push(lead_data);
+      }
       rowIndex++;
     }
+
+    // All rows are saved: send one email per RM listing all of their leads.
+    // Not awaited, so the upload response doesn't wait for the mail server.
+    sendAssignmentEmails(leadsByRm).catch((emailError) =>
+      console.error("Error sending lead assignment emails:", emailError)
+    );
+
     console.log("Duplicate Leads:", duplicateCount);
     let message = `Docs uploaded successfully. ${duplicateCount.length} duplicate leads found.`;
     return Response.json({
@@ -197,5 +211,91 @@ export async function POST(request) {
     return Response.json({ error: "Upload failed" }, { status: 500 });
   }
 }
+const escapeHtml = (value) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 
+// Sends one email per RM with every lead assigned to them in this upload.
+const sendAssignmentEmails = async (leadsByRm) => {
+  if (leadsByRm.size === 0) return;
+
+  // One query for all RM email addresses instead of one per lead
+  const users = await prisma.user.findMany({
+    where: { user_id: { in: [...leadsByRm.keys()] } },
+    select: { user_id: true, email: true },
+  });
+  const emailByUserId = new Map(users.map((u) => [u.user_id, u.email]));
+
+  const jobs = [];
+  for (const [rm_user_id, leads] of leadsByRm) {
+    const to_email = emailByUserId.get(rm_user_id);
+    if (!to_email) {
+      console.error(`No email found for user ${rm_user_id}; ${leads.length} lead(s) not notified.`);
+      continue;
+    }
+    jobs.push({ to_email, leads });
+  }
+
+  // Send a few at a time: Gmail throttles many simultaneous SMTP connections
+  const CONCURRENCY = 5;
+  for (let i = 0; i < jobs.length; i += CONCURRENCY) {
+    await Promise.all(
+      jobs.slice(i, i + CONCURRENCY).map(({ to_email, leads }) => sendLeadsEmail(to_email, leads))
+    );
+  }
+};
+
+const sendLeadsEmail = async (to_email, leads) => {
+  const rows = leads
+    .map(
+      (lead) => `
+    <tr>
+      <td>${escapeHtml(lead.customer_name)}</td>
+      <td>${escapeHtml(lead.mobile_no)}</td>
+      <td>${escapeHtml(lead.email_id)}</td>
+      <td><a href="${process.env.NEXT_PUBLIC_BASE_URL}/lead/${lead.lead_id}/edit">View Lead</a></td>
+    </tr>`
+    )
+    .join("");
+
+  const html_body = `<h1>Lead Assigned</h1>
+  <p>The following ${leads.length === 1 ? "lead is" : `${leads.length} leads are`} assigned to you. Please check and follow up.</p>
+  <!-- Table -->
+  <table class="content-table">
+    <tr>
+      <th>Customer Name</th>
+      <th>Phone</th>
+      <th>Email</th>
+      <th>URL</th>
+    </tr>${rows}
+  </table>
+  <p>Thank you for being part of our community!</p>`;
+
+  const subject =
+    leads.length === 1
+      ? "Lead Assigned - #" + leads[0].customer_name
+      : `${leads.length} Leads Assigned`;
+
+  try {
+    const mail_response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/send-email`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email: to_email,
+        message: html_body,
+        subject: subject
+      })
+    });
+    if (!mail_response.ok) {
+      console.error(`Email to ${to_email} failed with status ${mail_response.status}`);
+    }
+  } catch (emailError) {
+    console.error(`Error sending email notification to ${to_email}:`, emailError);
+  }
+};
 export const dynamic = "force-dynamic";

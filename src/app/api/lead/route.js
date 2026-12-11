@@ -314,6 +314,9 @@ export async function POST(request) {
         },
       });
     }
+    if (newlead) {
+      await sendEmailNotification(newlead);
+    }
     return Response.json({
       success: true,
       message: "Lead created successfully.",
@@ -399,41 +402,8 @@ export async function PUT(request) {
         },
       });
     }
-    if (updatedlead && req.send_email) {
-      // console.log("Sending email notification for lead update...");
-      let html_body = `<h1>Lead Assigned</h1>
-      <p>The Following Lead Assigned to you, Please check and follow up.</p>
-
-      <!-- Table -->
-      <table class="content-table">
-        <tr>
-          <th>Lead ID</th>
-          <th>URL</th>
-        </tr>
-        <tr>
-          <td>` + updatedlead.lead_id + `</td>
-          <td><a href="` + process.env.NEXT_PUBLIC_BASE_URL + `/lead/` + updatedlead.lead_id + `/edit">View Lead</a></td>
-        </tr>
-      </table>
-
-      <p>Thank you for being part of our community!</p>`
-
-      try {
-        const mail_response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/send-email`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            email: process.env.NEXT_PUBLIC_ADMIN_EMAIL,
-            message: html_body,
-            subject: "New Lead Assigned - LID " + updatedlead.lead_id
-          })
-        });
-        // console.log("Email notification response:", mail_response);
-      } catch (emailError) {
-        console.error("Error sending email notification:", emailError);
-      }
+    if (updatedlead) {
+      await sendEmailNotification(updatedlead);
     }
     return Response.json({
       success: true,
@@ -463,5 +433,53 @@ export async function DELETE(request) {
   }
 }
 
-
+const sendEmailNotification = async (lead) => {
+  var to_email = null;
+  if(lead.rm_user_id) {
+    const userdetail = await prisma.user.findMany({
+      where: { user_id: lead.rm_user_id },
+      select: { email: true }
+    });
+    to_email = userdetail?.[0]?.email;
+    console.log("Email notification will be sent to:", to_email);
+  }
+  if (!to_email) {
+    console.error("No email found for the assigned user.");
+    return;
+  }
+  let html_body = `<h1>Lead Assigned</h1>
+  <p>The Following Lead Assigned to you, Please check and follow up.</p>
+  <!-- Table -->
+  <table class="content-table">
+    <tr>
+      <th>Customer Name</th>
+      <th>Phone</th>
+      <th>Email</th>
+      <th>URL</th>
+    </tr>
+    <tr>
+      <td>` + lead.customer_name + `</td>
+      <td>` + lead.mobile_no + `</td>
+      <td>` + lead.email_id + `</td>
+      <td><a href="` + process.env.NEXT_PUBLIC_BASE_URL + `/lead/` + lead.lead_id + `/edit">View Lead</a></td>
+    </tr>
+  </table>
+  <p>Thank you for being part of our community!</p>`
+  try {
+    const mail_response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/send-email`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email: to_email,
+        message: html_body,
+        subject: "Lead Assigned - #" + lead.customer_name
+      })
+    });
+    // console.log("Email notification response:", mail_response);
+  } catch (emailError) {
+    console.error("Error sending email notification:", emailError);
+  }
+};
 export const dynamic = "force-dynamic";

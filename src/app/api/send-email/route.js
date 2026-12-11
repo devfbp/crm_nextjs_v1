@@ -172,6 +172,7 @@ const html_footer = `
 
 // POST: send email from body
 export async function POST(req) {
+  console.log("send-email api called");
   try {
     const { email, message, subject } = await req.json();
 
@@ -184,6 +185,7 @@ export async function POST(req) {
 
     await transporter.sendMail({
       from: process.env.EMAIL_USER,
+      // cc: "nithy.snt@gmail.com",
       to: email,
       subject: subject || "New Message",
       html: html_header + message + html_footer,
@@ -194,6 +196,7 @@ export async function POST(req) {
       message: "Email sent successfully",
     });
   } catch (error) {
+    console.log("Error sending email:", error);
     return NextResponse.json(
       { success: false, error: error.message },
       { status: 500 }
