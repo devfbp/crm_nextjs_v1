@@ -1,4 +1,5 @@
 // app/api/login/route.ts
+import { internalHeaders } from "../session";
 import { NextResponse } from 'next/server';
 import { serialize } from 'cookie';
 import jwt from 'jsonwebtoken';
@@ -54,7 +55,8 @@ export async function POST(request) {
         const mail_response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/send-email`, {
           method: "POST",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            ...internalHeaders(),
           },
           body: JSON.stringify({
             email: to,

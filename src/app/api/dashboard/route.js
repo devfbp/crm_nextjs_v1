@@ -1,7 +1,9 @@
 import prisma from '../../../../lib/prisma';
-import { getSessionFromToken } from "../session";
+import { getSessionFromToken, requireLogin } from "../session";
 
 export async function GET(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   const activeTab = request.nextUrl.searchParams.get('activeTab');
   try {

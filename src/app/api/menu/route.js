@@ -1,6 +1,9 @@
+import { requireLogin } from "../session";
 import prisma from '../../../../lib/prisma';
 
 export async function GET() {
+  const denied = requireLogin();
+  if (denied) return denied;
   // Groups with their menu items in one query (it used to be one query for the
   // groups plus one more per group).
   const menugroupItems = await prisma.menu_group.findMany({

@@ -1,9 +1,11 @@
 import prisma from '../../../../../lib/prisma';
-import { getSessionFromToken } from "../../session";
+import { getSessionFromToken, requireLogin } from "../../session";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   const todayStart = new Date();
   const todayEnd = new Date();

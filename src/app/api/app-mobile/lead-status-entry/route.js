@@ -1,9 +1,11 @@
 import { email } from 'zod';
 import prisma from '../../../../../lib/prisma';
-import { getSessionFromToken } from "../../session";
+import { getSessionFromToken, requireLogin } from "../../session";
 
 
 export async function POST(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const req = await request.json();

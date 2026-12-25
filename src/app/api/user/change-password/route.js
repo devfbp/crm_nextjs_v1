@@ -1,12 +1,19 @@
 import prisma from '../../../../../lib/prisma';
 import bcrypt from 'bcrypt';
-import { getSessionFromToken } from "../../session";
+import { getSessionFromToken, requireLogin, requireMenu } from "../../session";
+import { USER_MENU_ID } from "@/data/constants";
 
 export async function PUT(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const req = await request.json();
     const id = parseInt(req.id); // Ensure ID is a number
+    if (id !== token.user_id) {
+      const notAllowed = requireMenu(USER_MENU_ID, 'edit');
+      if (notAllowed) return notAllowed;
+    }
     const newhashedPassword = await bcrypt.hash(req.new_password, 12);
     // Fetch the user to verify the old password
     const user = await prisma.user.findUnique({
@@ -26,7 +33,8 @@ export async function PUT(request) {
       },
     });
 
-    return Response.json(updatedUser);
+    const { password, ...userWithoutPassword } = updatedUser;
+    return Response.json(userWithoutPassword);
   } catch (error) {
     console.error('Error updating user:', error);
     return Response.json({ success: false, message: error.message }, { status: 500 });

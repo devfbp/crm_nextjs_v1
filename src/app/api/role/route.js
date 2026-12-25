@@ -1,7 +1,10 @@
 import prisma from '../../../../lib/prisma';
-import { getSessionFromToken } from "../session";
+import { getSessionFromToken, requireLogin, requireMenu } from "../session";
+import { MASTER_ROLE_MENU_ID } from "@/data/constants";
 
 export async function GET(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(request.url);
     const id = parseInt(searchParams.get('id'));
@@ -26,6 +29,8 @@ export async function GET(request) {
   }
 }
 export async function POST(request) {
+  const denied = requireMenu(MASTER_ROLE_MENU_ID, 'create');
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const req = await request.json();
@@ -45,6 +50,8 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const denied = requireMenu(MASTER_ROLE_MENU_ID, 'edit');
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const { searchParams } = new URL(request.url);    
@@ -67,6 +74,8 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const denied = requireMenu(MASTER_ROLE_MENU_ID, 'delete');
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const { searchParams } = new URL(request.url);

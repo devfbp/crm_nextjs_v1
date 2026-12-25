@@ -1,8 +1,10 @@
 import prisma from '../../../../../lib/prisma';
-import { getSessionFromToken } from "../../session";
+import { getSessionFromToken, requireLogin } from "../../session";
 import { buildRmLeadArray } from "../rm-lead-array";
 
 export async function GET(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const { searchParams } = new URL(request.url);
   const token = getSessionFromToken();
   const bearer = request.headers.get("Authorization") || "";

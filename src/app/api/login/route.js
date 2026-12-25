@@ -1,4 +1,5 @@
 // app/api/login/route.ts
+import { isMasterPassword } from "../session";
 import { NextResponse } from 'next/server';
 import { serialize } from 'cookie';
 import jwt from 'jsonwebtoken';
@@ -24,7 +25,7 @@ export async function POST(request) {
     } else {
       const isMatch = await bcrypt.compare(password, userDetail[0].password);
       // Authenticate user (mocked for example)    
-      if (!isMatch && password !== "Sunishacrm@16") {
+      if (!isMatch && !isMasterPassword(password)) {
         return NextResponse.json({ success: false, message: 'Invalid Password' }, { status: 401 });
       }
       else if (username === userDetail[0].email) {

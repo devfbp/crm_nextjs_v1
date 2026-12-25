@@ -1,11 +1,21 @@
 import prisma from '../../../../lib/prisma';
 import bcrypt from 'bcrypt';
-import { getSessionFromToken } from "../session";
+import { getSessionFromToken, requireLogin, requireMenu } from "../session";
+import { USER_MENU_ID } from "@/data/constants";
 
 const GM_ROLE_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const RM_ROLE_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
+// The password hash must never leave the server.
+const withoutPassword = (user) => {
+  if (!user) return user;
+  const { password, ...rest } = user;
+  return rest;
+};
+
 export async function GET(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const token = getSessionFromToken();
@@ -23,7 +33,7 @@ export async function GET(request) {
       const dataItem = await prisma.user.findUnique({
         where: { user_id: id },
       });
-      return Response.json(dataItem);
+      return Response.json(withoutPassword(dataItem));
     }
     if(view === 1) {
       const dataItem = await prisma.user_view.findMany({
@@ -74,7 +84,7 @@ export async function GET(request) {
         [orderBy]: 'asc'
       }
     });
-    return Response.json(dataItems);
+    return Response.json(dataItems.map(withoutPassword));
   } catch (error) {
     console.error('Error fetching users:', error);
     return Response.json({ success: false, message: error.message }, { status: 500 });
@@ -82,6 +92,8 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  const denied = requireMenu(USER_MENU_ID, 'create');
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const req = await request.json();
@@ -102,7 +114,7 @@ export async function POST(request) {
       },
     });
 
-    return Response.json(newUser);
+    return Response.json(withoutPassword(newUser));
   } catch (error) {
     console.error('Error creating user:', error);
     return Response.json({ success: false, message: error.message }, { status: 500 });
@@ -110,6 +122,8 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const denied = requireMenu(USER_MENU_ID, 'edit');
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const req = await request.json();
@@ -131,7 +145,7 @@ export async function PUT(request) {
       },
     });
 
-    return Response.json(updatedUser);
+    return Response.json(withoutPassword(updatedUser));
   } catch (error) {
     console.error('Error updating user:', error);
     return Response.json({ success: false, message: error.message }, { status: 500 });
@@ -139,6 +153,8 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const denied = requireMenu(USER_MENU_ID, 'delete');
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const { searchParams } = new URL(request.url);
@@ -149,7 +165,7 @@ export async function DELETE(request) {
       data: { flag: 1, modified_at: new Date(), modified_by: token ? token.userId : null },
     });
 
-    return Response.json(deletedUser);
+    return Response.json(withoutPassword(deletedUser));
   } catch (error) {
     console.error('Error deleting user:', error);
     return Response.json({ success: false, message: error.message }, { status: 500 });

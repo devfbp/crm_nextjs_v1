@@ -1,8 +1,10 @@
 import { link } from 'fs';
 import prisma from '../../../../lib/prisma';
-import { getSessionFromToken } from "../session";
+import { getSessionFromToken, requireLogin } from "../session";
 
 export async function GET(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(request.url);
     const id = parseInt(searchParams.get('id'));

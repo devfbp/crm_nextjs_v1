@@ -1,11 +1,13 @@
 import { email } from 'zod';
 import prisma from '../../../../lib/prisma';
-import { getSessionFromToken } from "../session";
+import { getSessionFromToken, requireLogin, internalHeaders } from "../session";
 
 /*
 INSERT INTO `lead_file` (`lead_file_id`, `lead_file_name`, `file_path`, `created_at`, `created_by`, `modified_at`, `modified_by`, `company_id`, `flag`) VALUES (NULL, 'Manual', '/', NULL, NULL, NULL, NULL, '0', '0');
 */
 export async function GET(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   const todayStart = new Date();
   // todayStart.setHours(0, 0, 0, 0);
@@ -260,6 +262,8 @@ export async function GET(request) {
 
 
 export async function POST(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const req = await request.json();
@@ -329,6 +333,8 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const req = await request.json();
@@ -417,6 +423,8 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const { searchParams } = new URL(request.url);
@@ -469,7 +477,8 @@ const sendEmailNotification = async (lead) => {
     const mail_response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/send-email`, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        ...internalHeaders(),
       },
       body: JSON.stringify({
         email: to_email,

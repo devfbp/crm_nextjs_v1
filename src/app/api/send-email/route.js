@@ -1,3 +1,4 @@
+import { requireAdmin, requireInternal } from "../session";
 import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
 
@@ -12,6 +13,8 @@ const transporter = nodemailer.createTransport({
 
 // GET: test email
 export async function GET(req) {
+  const denied = requireAdmin();
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(req.url);
     const email = searchParams.get("email") || "nithy.snt@gmail.com";
@@ -172,6 +175,8 @@ const html_footer = `
 
 // POST: send email from body
 export async function POST(req) {
+  const denied = requireInternal(req);
+  if (denied) return denied;
   console.log("send-email api called");
   try {
     const { email, message, subject } = await req.json();

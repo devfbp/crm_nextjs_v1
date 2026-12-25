@@ -1,8 +1,10 @@
 import prisma from "../../../../../lib/prisma";
 import bcrypt from "bcrypt";
-import { getSessionFromToken } from "../../session";
+import { getSessionFromToken, requireAdmin, internalHeaders } from "../../session";
 
 export async function POST(request) {
+  const denied = requireAdmin();
+  if (denied) return denied;
   try {
     const token = await getSessionFromToken();
     const req = await request.json();
@@ -76,6 +78,7 @@ export async function POST(request) {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
+              ...internalHeaders(),
             },
             body: JSON.stringify({
               email: process.env.NEXT_PUBLIC_ADMIN_EMAIL,

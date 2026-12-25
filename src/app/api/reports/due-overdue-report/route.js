@@ -1,8 +1,10 @@
 import { no } from 'zod/v4/locales';
 import prisma from '../../../../../lib/prisma';
-import { getSessionFromToken } from "../../session";
+import { getSessionFromToken, requireLogin } from "../../session";
 
 export async function GET(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   const bearer = request.headers.get("Authorization") || "";
   const authToken = bearer.replace("Bearer ", "").trim();

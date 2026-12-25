@@ -1,7 +1,9 @@
 import prisma from '../../../../lib/prisma';
-import { getSessionFromToken } from "../session";
+import { getSessionFromToken, requireLogin } from "../session";
 
 export async function GET(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(request.url);
     const id = parseInt(searchParams.get('id'));
@@ -28,6 +30,8 @@ export async function GET(request) {
 
 
 export async function POST(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const req = await request.json();
@@ -46,6 +50,8 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const { searchParams } = new URL(request.url);
@@ -68,6 +74,8 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const { searchParams } = new URL(request.url);

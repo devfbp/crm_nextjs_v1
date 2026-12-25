@@ -4,10 +4,12 @@ import * as XLSX from "xlsx";
 import fs from "fs";
 import path from "path";
 import prisma from "../../../../lib/prisma";
-import { getSessionFromToken } from "../session";
+import { getSessionFromToken, requireLogin, internalHeaders } from "../session";
 import { fr } from "date-fns/locale";
 
 export async function GET(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   // console.log("Session in GET:", token?.user_id);
   return Response.json({ message: "Lead upload endpoint" });
@@ -41,6 +43,8 @@ const getOrCreate = async (
 };
 
 export async function POST(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
 
   try {
@@ -56,7 +60,7 @@ export async function POST(request) {
     if (!fs.existsSync(uploadDir))
       fs.mkdirSync(uploadDir, { recursive: true });
 
-    const fileName = `${Date.now()}_${file.name}`;
+    const fileName = `${Date.now()}_${path.basename(file.name)}`;
     const filePath = path.join(uploadDir, fileName);
     fs.writeFileSync(filePath, buffer);
 
@@ -283,7 +287,8 @@ const sendLeadsEmail = async (to_email, leads) => {
     const mail_response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/send-email`, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        ...internalHeaders(),
       },
       body: JSON.stringify({
         email: to_email,

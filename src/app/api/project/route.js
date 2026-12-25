@@ -1,5 +1,5 @@
 import prisma from '../../../../lib/prisma';
-import { getSessionFromToken } from "../session";
+import { getSessionFromToken, requireLogin } from "../session";
 
 /**
  * @swagger
@@ -33,6 +33,8 @@ import { getSessionFromToken } from "../session";
  *         description: List of projects
  */
 export async function GET(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(request.url);
     const id = parseInt(searchParams.get('id'));
@@ -97,6 +99,8 @@ export async function GET(request) {
  *         description: Project created successfully
  */
 export async function POST(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const req = await request.json();
@@ -141,6 +145,8 @@ export async function POST(request) {
  *         description: Project updated successfully
  */
 export async function PUT(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const { searchParams } = new URL(request.url);
@@ -180,6 +186,8 @@ export async function PUT(request) {
  *         description: Project deleted successfully
  */
 export async function DELETE(request) {
+  const denied = requireLogin();
+  if (denied) return denied;
   const token = getSessionFromToken();
   try {
     const { searchParams } = new URL(request.url);
