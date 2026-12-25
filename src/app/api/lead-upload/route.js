@@ -200,9 +200,9 @@ export async function POST(request) {
 
     // All rows are saved: send one email per RM listing all of their leads.
     // Not awaited, so the upload response doesn't wait for the mail server.
-    sendAssignmentEmails(leadsByRm).catch((emailError) =>
-      console.error("Error sending lead assignment emails:", emailError)
-    );
+   // sendAssignmentEmails(leadsByRm).catch((emailError) =>
+    //  console.error("Error sending lead assignment emails:", emailError)
+    //);
 
     console.log("Duplicate Leads:", duplicateCount);
     let message = `Docs uploaded successfully. ${duplicateCount.length} duplicate leads found.`;

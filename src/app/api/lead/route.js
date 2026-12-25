@@ -319,7 +319,7 @@ export async function POST(request) {
       });
     }
     if (newlead) {
-      await sendEmailNotification(newlead);
+      //await sendEmailNotification(newlead);
     }
     return Response.json({
       success: true,
@@ -409,7 +409,7 @@ export async function PUT(request) {
       });
     }
     if (updatedlead) {
-      await sendEmailNotification(updatedlead);
+      //await sendEmailNotification(updatedlead);
     }
     return Response.json({
       success: true,
