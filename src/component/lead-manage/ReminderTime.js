@@ -37,6 +37,12 @@ const Reminder = ({ setReminderRecords }) => {
         `${process.env.NEXT_PUBLIC_API_URL}lead/lead-reminder`
       );
 
+      // The login has ended: go to the sign-in page instead of asking again every minute
+      if (response.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+
       const result = await response.json();
       recordsRef.current = result.data || [];
       setReminderRecords(result.data || []);

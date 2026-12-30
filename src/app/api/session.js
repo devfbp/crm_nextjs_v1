@@ -1,21 +1,9 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
-import { jwtSecret, verifySession } from "@/lib/session-token";
+import { jwtSecret, readSession } from "@/lib/session-token";
 
 export function getSessionFromToken() {
-  var token;
-  try {
-    const cookieStore = cookies();
-    token = cookieStore.get('token')?.value;
-    if (!token) {
-      return null;
-    }
-    return verifySession(token);
-  } catch (error) {
-    console.error("Invalid token:", error);
-    //console.log("Token provided:", token);
-    return null;
-  }
+  return readSession(cookies().get('token')?.value);
 }
 
 // Returns a 401 response when nobody is logged in, otherwise null.
