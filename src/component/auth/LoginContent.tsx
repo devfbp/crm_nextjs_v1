@@ -21,7 +21,12 @@ const LoginContent3 = () => {
       method: 'POST',
       body: JSON.stringify({ username, password }),
       headers: { 'Content-Type': 'application/json' },
-    });
+    }).catch(() => null);
+
+    if (!res) {
+      toast.error("Could not reach the server. Please check your connection and try again.");
+      return;
+    }
 
     if (res.ok) {
       // window.location.href = '/';
@@ -34,8 +39,12 @@ const LoginContent3 = () => {
       clearApiCache();
       router.replace('/');
       router.refresh();
-    } else {
+    } else if (res.status === 401) {
       toast.error("Invalid Username and Password.");
+    } else {
+      // Not a wrong password, so do not say it is.
+      const result = await res.json().catch(() => null);
+      toast.error(result?.message || "Login is not available right now. Please try again or contact the administrator.");
     }
   };
   const togglePasswordVisibility = () => {
