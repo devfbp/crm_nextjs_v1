@@ -4,7 +4,7 @@ import { OverlayScrollbarsComponent } from "overlayscrollbars-react";
 import { useDigiContext } from "@/context/DigiContext";
 import NavigationSection from "./NavigationSection";
 
-const MainSidebar = () => {
+const MainSidebar = ({ startsCollapsed = false }) => {
   const {
     sidebarBackgroundImg,
     handleHover,
@@ -32,12 +32,12 @@ const MainSidebar = () => {
   };
   return (
     <div
-      className={`main-sidebar`}
+      className={`main-sidebar ${startsCollapsed ? "collapsed" : ""}`}
       id="MainSidebar"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       style={{
-        backgroundImage: `url(${sidebarBackgroundImg})`,
+        backgroundImage: sidebarBackgroundImg ? `url(${sidebarBackgroundImg})` : undefined,
         backgroundRepeat: "no-repeat",
         backgroundSize: "cover",
       }}

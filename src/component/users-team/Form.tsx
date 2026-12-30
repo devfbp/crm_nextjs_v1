@@ -101,7 +101,7 @@ const InputForm: React.FC<InputFormProps> = ({ records, editid }) => {
 
   return (
     <React.Fragment>
-      <form className="row g-3" ref={formRef} onSubmit={handleSubmit}>
+      <form className="card-form" ref={formRef} onSubmit={handleSubmit}>
         <input type="hidden" name="slug" value={form.slug} />
 
         <div className="row">
@@ -182,8 +182,8 @@ const InputForm: React.FC<InputFormProps> = ({ records, editid }) => {
               </div>
             </div>
           </div>
-          <div className="col-lg-4 offset-lg-4 d-flex justify-content-center">
-            <button type="submit" className="btn btn-primary me-2">
+          <div className="col-12 custom-btn-box">
+            <button type="submit" className="btn btn-primary">
               {submitConfig.action === 1 ? "Add Team" : "Update Team"}
             </button>
             <button type="button" className="btn btn-danger" onClick={handleReset}>

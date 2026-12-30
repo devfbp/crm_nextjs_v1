@@ -1,0 +1,1101 @@
+/* ==========================================================================
+   Design system: every colour, size and spacing in the app comes from these
+   tokens. To restyle the app, change the values here.
+
+   <html data-bs-theme="light|dark"> and <body class="light-theme|dark-theme">
+   are set by the server from the "theme" cookie (lib/theme.ts) and by
+   toggleTheme in DigiContext.
+
+   Rules start with body[class] so they win over the old template (style.css).
+   styles.css loads this file last.
+   ========================================================================== */
+:root {
+  /* Text */
+  --fs-xs: 11px;      /* small print, counters */
+  --fs-sm: 12px;      /* labels, table headings, hints */
+  --fs-base: 13px;    /* everything else */
+  --fs-md: 14px;      /* card titles */
+  --fs-lg: 17px;      /* page titles */
+  --fs-xl: 20px;      /* dashboard numbers */
+  --fs-input: 13px;
+
+  /* Layout and controls */
+  --control-h: 32px;  /* buttons, inputs, selects */
+  --icon-btn: 28px;   /* icon buttons in tables, page numbers */
+  --header-h: 52px;
+  --sidebar-w: 220px;
+  --sidebar-mini: 56px;
+  --page-pad: 20px;
+  --gap: 14px;
+  --app-radius: 10px;
+  --app-radius-sm: 7px;
+  --app-ease: 0.16s ease;
+
+  /* Light colours */
+  color-scheme: light;
+  --app-bg: #f8f9fb;
+  --app-surface: #ffffff;
+  --app-surface-2: #f5f6f8;
+  --app-surface-3: #e5e7eb;
+  --app-hover: rgba(15, 23, 42, 0.045);
+  --app-border: #e8eaee;
+  --app-input-border: #d3d8df;
+  --app-heading: #101828;
+  --app-text: #344054;
+  --app-text-muted: #5f6b7c;
+  --app-primary: #2563eb;
+  --app-primary-hover: #1d4ed8;
+  --app-primary-soft: #edf3ff;
+  --app-link: #1d4ed8;
+  --app-link-rgb: 29, 78, 216; /* the same colour; Bootstrap needs it as numbers */
+  --app-header-bg: rgba(255, 255, 255, 0.9);
+  --app-focus: rgba(37, 99, 235, 0.16);
+  --app-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --app-shadow-lg: 0 10px 28px rgba(16, 24, 40, 0.12), 0 2px 6px rgba(16, 24, 40, 0.05);
+
+  --app-success: #13743a;
+  --app-danger: #c8271f;
+  --app-warning: #8f5a07;
+  --app-info: #0b6a84;
+  --app-success-soft: #e9f7ef;
+  --app-danger-soft: #feeeed;
+  --app-warning-soft: #fdf4de;
+  --app-info-soft: #e5f5f9;
+  --app-neutral-soft: #f0f2f5;
+
+  --status-new: #13743a;
+  --status-inprogress: #8f5a07;
+  --status-followup: #4a6b0e;
+  --status-svf: #b3175a;
+  --status-svd: #0b6a84;
+  --status-dead: #c8271f;
+  --status-closed: #5f6b7c;
+}
+
+:root[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --app-bg: #0a0a0a;
+  --app-surface: #141414;
+  --app-surface-2: #1b1b1b;
+  --app-surface-3: #2c2c2c;
+  --app-hover: rgba(255, 255, 255, 0.055);
+  --app-border: #262626;
+  --app-input-border: #383838;
+  --app-heading: #f4f4f5;
+  --app-text: #d0d0d3;
+  --app-text-muted: #9d9da4;
+  --app-primary-hover: #3b76f0;
+  --app-primary-soft: #16233d;
+  --app-link: #82b1ff;
+  --app-link-rgb: 130, 177, 255; /* the same colour; Bootstrap needs it as numbers */
+  --app-header-bg: rgba(14, 14, 14, 0.9);
+  --app-focus: rgba(59, 130, 246, 0.3);
+  --app-shadow: none;
+  --app-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+
+  --app-success: #5fd68c;
+  --app-danger: #fb8b84;
+  --app-warning: #f3c14b;
+  --app-info: #56cbe4;
+  --app-success-soft: #12281b;
+  --app-danger-soft: #321817;
+  --app-warning-soft: #2d2410;
+  --app-info-soft: #0e282f;
+  --app-neutral-soft: #242424;
+
+  --status-new: #5fd68c;
+  --status-inprogress: #f3c14b;
+  --status-followup: #b6dc67;
+  --status-svf: #f58ab8;
+  --status-svd: #56cbe4;
+  --status-dead: #fb8b84;
+  --status-closed: #b0b0b6;
+}
+
+/* Bigger text and touch targets on phones. 16px inputs stop iPhones zooming in. */
+@media (max-width: 767px), (pointer: coarse) {
+  :root {
+    --fs-sm: 12.5px;
+    --fs-base: 14px;
+    --fs-md: 15px;
+    --fs-input: 16px;
+    --control-h: 40px;
+    --icon-btn: 36px;
+  }
+}
+
+@media (max-width: 991px) {
+  :root { --header-h: 50px; --page-pad: 12px; --gap: 12px; }
+}
+
+/* Bootstrap reads these */
+:root,
+:root[data-bs-theme="light"],
+:root[data-bs-theme="dark"],
+:root body {
+  --app-font: "CRM Rupee", var(--inter); /* set in layout.tsx and icons.css */
+  --bs-body-font-family: var(--app-font), system-ui, sans-serif;
+  --bs-body-font-size: var(--fs-base);
+  --bs-body-bg: var(--app-bg);
+  --bs-body-color: var(--app-text);
+  --bs-border-color: var(--app-border);
+  --bs-border-radius: var(--app-radius-sm);
+  --bs-heading-color: var(--app-heading);
+  --bs-link-color: var(--app-link);
+  --bs-link-hover-color: var(--app-primary);
+  --bs-link-color-rgb: var(--app-link-rgb);
+  --bs-link-hover-color-rgb: var(--app-link-rgb);
+  --bs-secondary-color: var(--app-text-muted);
+}
+
+/* --- Base ------------------------------------------------------------------ */
+html { font-size: 87.5%; } /* Bootstrap sizes (rem) shrink with it */
+
+html body[class],
+body[class] .body-padding.body-p-top {
+  background-color: var(--app-bg);
+  color: var(--app-text);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6,
+.table, .modal, .dropdown-menu, button, input, select, textarea,
+.sidebar-menu .help-center h3,
+.main-content .dashboard-breadcrumb h2,
+.panel .panel-header h5 {
+  font-family: var(--app-font), system-ui, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6 { color: var(--app-heading); }
+
+/* The template lays a texture photo over every page */
+body[class] .main-content:not(.login-panel) { background-color: transparent; }
+body[class] .main-content:not(.login-panel)::after,
+body[class]::after,
+body[class] .body-padding.body-p-top::after { display: none; }
+
+/* One icon weight everywhere: even strokes, and one font file instead of four */
+i.fa-light, i.fa-regular, i.fa-thin { font-weight: 400; }
+
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, fill 0.25s ease !important;
+}
+
+:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 2px; }
+::selection { background: var(--app-primary); color: #fff; }
+* { scrollbar-color: var(--app-surface-3) transparent; }
+
+body[class] .text-muted,
+body[class] .text-secondary { color: var(--app-text-muted) !important; }
+body[class] .text-info { color: var(--app-info) !important; }
+body[class] .text-warning { color: var(--app-warning) !important; }
+body[class] .text-danger { color: var(--app-danger) !important; }
+body[class] .text-success { color: var(--app-success) !important; }
+body[class] .text-primary { color: var(--app-link) !important; }
+
+body[class] .row { --bs-gutter-x: var(--gap); --bs-gutter-y: var(--gap); }
+body[class] .row.g-0 { --bs-gutter-x: 0; --bs-gutter-y: 0; }
+body[class] .row.g-2 { --bs-gutter-x: 8px; --bs-gutter-y: 8px; }
+body[class] .row.g-3 { --bs-gutter-x: 12px; --bs-gutter-y: 12px; }
+
+/* --- Loader ----------------------------------------------------------------- */
+.app-loader { display: flex; justify-content: center; align-items: center; padding: 20px; width: 100%; }
+
+.app-spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--app-surface-3);
+  border-top-color: var(--app-primary);
+  animation: app-spin 0.7s linear infinite;
+}
+
+@keyframes app-spin { to { transform: rotate(360deg); } }
+
+/* --- Page frame --------------------------------------------------------------- */
+.page-enter { flex: 1 1 auto; min-width: 0; width: 100%; animation: page-enter 0.2s ease-out; }
+@keyframes page-enter { from { opacity: 0; } }
+
+body[class] .body-padding.body-p-top { position: relative; min-height: 100vh; padding-top: var(--header-h); }
+
+/* Report pages have no .main-content of their own, so .page-enter stands in for it */
+body[class] .main-content:not(.login-panel),
+body[class] .page-enter:not(:has(> .main-content)) {
+  position: relative;
+  min-height: calc(100vh - var(--header-h));
+  padding: 16px var(--page-pad) 48px;
+}
+
+@media (min-width: 1200px) {
+  body[class] .body-padding { padding-left: var(--sidebar-w); }
+  body[class] .body-padding.expanded { padding-left: 0; }
+  body[class] .body-padding.hover-menu,
+  body[class] .body-padding.expanded.has-fixed-sidebar { padding-left: var(--sidebar-mini); }
+}
+
+body[class] .page-enter > .col-12 + .col-12 { margin-top: var(--gap); }
+
+body[class] .footer { height: 36px; background: transparent; border: 0; }
+body[class] .footer p { color: var(--app-text-muted); font-size: var(--fs-xs); line-height: 36px; }
+
+/* --- Header --------------------------------------------------------------------- */
+body[class] .header {
+  height: var(--header-h);
+  padding: 0;
+  background: var(--app-header-bg);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid var(--app-border);
+}
+
+body[class] .header > .row { height: 100%; flex-wrap: nowrap; }
+body[class] .main-logo { width: var(--sidebar-w); height: var(--header-h); border-right: 1px solid var(--app-border); }
+body[class] .header.expanded .main-logo { width: var(--sidebar-mini); }
+body[class] .main-logo .logo-big { justify-content: flex-start; padding-left: 18px; }
+body[class] .main-logo .logo-big img { height: 28px; width: auto; }
+body[class] .main-logo .logo-small { width: 30px; }
+body[class] .header .mobile-logo img { height: 26px; width: auto; margin: 0 auto; }
+
+body[class] .header .header-btn,
+body[class] .header .nav-close-btn button,
+body[class] .header .profile-btn { color: var(--app-text-muted); }
+
+body[class] .header button.header-btn,
+body[class] .header .nav-close-btn button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--app-radius-sm);
+  font-size: 15px;
+  transition: background-color var(--app-ease), color var(--app-ease);
+}
+
+body[class] .header button.header-btn:hover,
+body[class] .header button.header-btn.show,
+body[class] .header .nav-close-btn button:hover { background: var(--app-hover); color: var(--app-heading); }
+
+body[class] .header div.header-btn { display: flex; align-items: center; }
+body[class] .header .header-right-btns { gap: 4px; }
+body[class] .header .col-4 > .header-right-btns { padding-right: calc(var(--page-pad) - 6px); }
+body[class] .header .gap-20 { gap: 0; }
+body[class] .header .nav-close-btn { margin-left: calc(var(--page-pad) - 8px); }
+body[class] .header .theme-color-btn i { transition: transform 0.35s ease; }
+body[class] .header .theme-color-btn:hover i { transform: rotate(20deg); }
+
+.header-clock { display: flex; gap: 8px; margin-right: 8px; font-size: var(--fs-sm); color: var(--app-text-muted); white-space: nowrap; user-select: none; }
+.header-clock-time { font-weight: 500; color: var(--app-heading); font-variant-numeric: tabular-nums; }
+
+body[class] .header .profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  height: 36px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: var(--fs-base);
+  font-weight: 500;
+  color: var(--app-heading);
+  transition: background-color var(--app-ease);
+}
+
+body[class] .header .profile-btn:hover, body[class] .header .profile-btn.show { background: var(--app-hover); }
+.profile-caret { font-size: 11px; color: var(--app-text-muted); transition: transform var(--app-ease); }
+.profile-btn.show .profile-caret { transform: rotate(180deg); }
+
+/* --- Sidebar ---------------------------------------------------------------------- */
+body[class] .main-sidebar {
+  width: var(--sidebar-w);
+  padding-top: var(--header-h);
+  background-color: var(--app-surface);
+  border-right: 1px solid var(--app-border);
+}
+
+body[class] .main-sidebar::after { display: none; }
+body[class] .main-sidebar .main-menu { height: 100%; padding: 8px 0 8px 10px; }
+body[class] .sidebar-menu { padding-right: 10px; }
+body[class] .sidebar-menu .os-scrollbar { opacity: 0; transition: opacity var(--app-ease); }
+body[class] .sidebar-menu:hover .os-scrollbar { opacity: 1; }
+
+body[class] .sidebar-item { margin: 0; border: 0; background: transparent; font-size: var(--fs-base); font-weight: 400; }
+
+body[class] .sidebar-link-group-title {
+  margin-top: 8px;
+  padding: 6px 10px;
+  background: transparent;
+  color: var(--app-text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: var(--app-radius-sm);
+  transition: color var(--app-ease);
+}
+
+body[class] .sidebar-link-group-title:hover { color: var(--app-heading); }
+body[class] .sidebar-link-group-title:after { right: 10px; font-weight: 400; opacity: 0.7; }
+body[class] .sidebar-link-group { padding: 0; border: 0; background: transparent; }
+
+body[class] .sidebar-item .sidebar-dropdown-item .sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 1px 0;
+  padding: 6px 10px;
+  background: transparent;
+  color: var(--app-text);
+  line-height: 1.4;
+  border-radius: var(--app-radius-sm);
+  transition: background-color var(--app-ease), color var(--app-ease);
+}
+
+body[class] .sidebar-item .sidebar-dropdown-item .sidebar-link .nav-icon {
+  flex: 0 0 16px;
+  width: 16px;
+  margin: 0;
+  color: var(--app-text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+body[class] .sidebar-item .sidebar-dropdown-item .sidebar-link:hover { background: var(--app-hover); color: var(--app-heading); }
+
+body[class] .sidebar-item .sidebar-dropdown-item .sidebar-link.active {
+  background: var(--app-primary-soft);
+  color: var(--app-link);
+  font-weight: 500;
+}
+
+body[class] .sidebar-item .sidebar-dropdown-item .sidebar-link.active .nav-icon { color: inherit; }
+body[class] .sidebar-item .sidebar-dropdown-item .sidebar-link.active::after { display: none; }
+
+/* App download box, under the menu and on its own page */
+body[class] li.help-center {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px;
+  background: var(--app-surface-2);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+}
+
+body[class] li.help-center h3.mb-3.mb-3 { font-size: var(--fs-md); }
+body[class] ul > li.help-center.w-80 { margin-top: 24px; padding: 20px; background: var(--app-surface); }
+body[class] li.help-center h3 { grid-column: 1 / -1; margin: 0; font-size: var(--fs-sm); font-weight: 600; line-height: 1.4; color: var(--app-heading); }
+body[class] li.help-center .btn { width: 100%; min-height: 28px; margin: 0 !important; padding: 0 8px; font-size: var(--fs-sm); }
+body[class] .collapsed li.help-center { display: none; }
+
+/* Collapsed: icons only, and it stays in place while the page scrolls */
+@media (min-width: 1200px) {
+  body[class] .main-sidebar.collapsed {
+    position: sticky;
+    top: var(--header-h);
+    flex: 0 0 var(--sidebar-mini);
+    align-self: flex-start;
+    width: var(--sidebar-mini);
+    height: calc(100vh - var(--header-h));
+    padding-top: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  body[class] .collapsed .main-menu { width: 100%; padding: 8px; }
+  body[class] .main-sidebar.collapsed .sidebar-menu { gap: 0; padding-right: 0; }
+  body[class] .collapsed .sidebar-item { width: 100%; }
+  body[class] .collapsed .sidebar-item + .sidebar-item { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--app-border); border-radius: 0; }
+  body[class] .collapsed .sidebar-item .sidebar-dropdown-item .sidebar-link { justify-content: center; height: 32px; padding: 0; }
+  body[class] .collapsed .sidebar-item .sidebar-dropdown-item .sidebar-link .nav-icon { font-size: 15px; }
+  body[class] .collapsed .sidebar-item .sidebar-link .sidebar-txt { display: none; }
+}
+
+/* Below 1200px the menu is a drawer, so "collapsed" never applies there */
+@media (max-width: 1199px) {
+  body[class] .main-sidebar, body[class] .main-sidebar.collapsed { position: fixed; width: var(--sidebar-w); margin-top: 0; padding-top: var(--header-h); box-shadow: none; transition: transform 0.22s ease, box-shadow 0.22s ease; }
+  body[class] .main-sidebar.sidebar-mini { box-shadow: var(--app-shadow-lg); }
+  body[class] .main-sidebar.collapsed:not(.sidebar-mini) { transform: translateX(-100%); }
+  body[class] .main-sidebar.collapsed { overflow-y: auto; }
+  body[class] .body-padding.expanded { display: block; padding-left: 0; }
+  body[class] .collapsed .sidebar-link-group-title { display: block; }
+  body[class] .collapsed .sidebar-item { width: auto; }
+  body[class] .collapsed .sidebar-item .sidebar-dropdown-item .sidebar-link { justify-content: flex-start; height: auto; }
+  body[class] .collapsed .sidebar-item .sidebar-dropdown-item .sidebar-link .sidebar-txt { visibility: visible; opacity: 1; font-size: var(--fs-base); }
+  body[class] .collapsed li.help-center { display: grid; }
+  body[class] .collapsed .main-menu { width: 100%; padding-right: 10px; padding-bottom: 16px; }
+  body[class] .main-sidebar.collapsed .sidebar-menu { height: 100%; gap: 0; padding-bottom: 16px; overflow-y: auto; }
+}
+
+/* --- Page titles: list pages, form pages and reports share one look ------------------- */
+body[class] .main-content .dashboard-breadcrumb,
+body[class] .panel > .panel-header:has(> h2) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 8px 12px;
+  height: auto;
+  min-height: var(--control-h);
+  margin: 0 0 12px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+body[class] .main-content .dashboard-breadcrumb h2,
+body[class] .panel > .panel-header > h2,
+body[class] .report-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--app-heading);
+}
+
+body[class] .report-title { margin-bottom: 12px; line-height: var(--control-h); }
+
+/* --- Cards and panels ------------------------------------------------------------------- */
+body[class] .card,
+body[class] .panel {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  color: var(--app-text);
+}
+
+/* A panel that holds cards is only a wrapper; a card inside a card is only a section */
+body[class] .panel:has(.card) { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+body[class] .card .card { box-shadow: none; }
+
+body[class] .card .card-header,
+body[class] .panel .panel-header {
+  height: auto;
+  padding: 10px 16px;
+  background: transparent;
+  border-bottom: 1px solid var(--app-border);
+  border-radius: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--app-heading);
+}
+
+body[class] .panel .panel-header h5 { font-size: var(--fs-md); font-weight: 600; line-height: 1.5; }
+body[class] .card .card-body { padding: 14px 16px 16px; }
+body[class] .card.mb-20 { margin-bottom: 0; }
+body[class] .list-group-item { padding: 8px 12px; background: var(--app-surface); color: var(--app-text); border-color: var(--app-border); }
+
+/* --- Dashboard ----------------------------------------------------------------------------- */
+.stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1199px) { .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 13px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  text-align: left;
+  transition: border-color var(--app-ease), box-shadow var(--app-ease), transform var(--app-ease);
+}
+
+button.stat-card:hover { border-color: var(--app-input-border); box-shadow: var(--app-shadow-lg); transform: translateY(-1px); }
+.stat-text { display: grid; gap: 4px; min-width: 0; }
+.stat-label { font-size: var(--fs-sm); letter-spacing: -0.008em; color: var(--app-text-muted); }
+
+.stat-value {
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-heading);
+}
+
+.stat-icon { flex: 0 0 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; font-size: 14px; }
+@media (max-width: 479px) { .stat-icon { display: none; } }
+.tone-primary { background: var(--app-primary-soft); color: var(--app-link); }
+.tone-success { background: var(--app-success-soft); color: var(--app-success); }
+.tone-info { background: var(--app-info-soft); color: var(--app-info); }
+.tone-danger { background: var(--app-danger-soft); color: var(--app-danger); }
+.tone-warning { background: var(--app-warning-soft); color: var(--app-warning); }
+.tone-secondary { background: var(--app-neutral-soft); color: var(--app-text-muted); }
+
+/* My Board / Team Board switch */
+.segmented { display: inline-flex; padding: 2px; background: var(--app-neutral-soft); border-radius: var(--app-radius-sm); }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+
+.segmented label {
+  padding: 0 12px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: calc(var(--control-h) - 4px);
+  color: var(--app-text-muted);
+  border-radius: calc(var(--app-radius-sm) - 2px);
+  cursor: pointer;
+  transition: background-color var(--app-ease), color var(--app-ease);
+}
+
+.segmented label:hover { color: var(--app-heading); }
+.segmented input:checked + label { background: var(--app-surface); color: var(--app-heading); box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12); }
+:root[data-bs-theme="dark"] .segmented input:checked + label { background: #3a3a3a; }
+.segmented input:focus-visible + label { outline: 2px solid var(--app-primary); outline-offset: 1px; }
+
+/* --- Buttons ---------------------------------------------------------------------------------- */
+body[class] .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control-h);
+  padding: 0 12px;
+  border-radius: var(--app-radius-sm);
+  font-size: var(--fs-base);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: background-color var(--app-ease), border-color var(--app-ease), color var(--app-ease),
+    box-shadow var(--app-ease), transform 0.1s ease;
+}
+
+body[class] .btn:active:not(:disabled) { transform: scale(0.98); }
+body[class] .btn:focus-visible { box-shadow: 0 0 0 3px var(--app-focus); }
+
+body[class] .btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--app-primary);
+  --bs-btn-border-color: var(--app-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--app-primary-hover);
+  --bs-btn-hover-border-color: var(--app-primary-hover);
+  --bs-btn-active-bg: var(--app-primary-hover);
+  --bs-btn-active-border-color: var(--app-primary-hover);
+  --bs-btn-disabled-bg: var(--app-primary);
+  --bs-btn-disabled-border-color: var(--app-primary);
+}
+
+/* Reset, Back and the like: quiet, so the main action stands out */
+body[class] .btn-secondary,
+body[class] .btn-light {
+  --bs-btn-color: var(--app-text);
+  --bs-btn-bg: var(--app-surface);
+  --bs-btn-border-color: var(--app-input-border);
+  --bs-btn-hover-color: var(--app-heading);
+  --bs-btn-hover-bg: var(--app-surface-2);
+  --bs-btn-hover-border-color: var(--app-input-border);
+  --bs-btn-active-color: var(--app-heading);
+  --bs-btn-active-bg: var(--app-surface-3);
+  --bs-btn-active-border-color: var(--app-input-border);
+  --bs-btn-disabled-color: var(--app-text-muted);
+  --bs-btn-disabled-bg: var(--app-surface);
+  --bs-btn-disabled-border-color: var(--app-input-border);
+}
+
+body[class] .btn-danger {
+  --bs-btn-color: var(--app-danger);
+  --bs-btn-bg: var(--app-danger-soft);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #cf2d25;
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #b3241d;
+  --bs-btn-active-border-color: transparent;
+}
+
+body[class] .custom-btn-box { gap: 8px; align-items: center; }
+body[class] .form-actions { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--app-border); }
+
+/* Edit / history / delete in table rows */
+body[class] .btn.btn-icon {
+  width: var(--icon-btn);
+  min-width: var(--icon-btn);
+  height: var(--icon-btn);
+  min-height: 0;
+  padding: 0;
+  line-height: 1;
+  font-size: var(--fs-sm);
+}
+
+body[class] .table .btn-icon { --bs-btn-border-color: transparent; text-decoration: none; }
+body[class] .table .btn-icon.btn-primary { --bs-btn-color: var(--app-link); --bs-btn-bg: var(--app-primary-soft); }
+body[class] .table .btn-icon.btn-secondary { --bs-btn-color: var(--app-text); --bs-btn-bg: var(--app-neutral-soft); --bs-btn-hover-bg: var(--app-surface-3); --bs-btn-hover-border-color: transparent; }
+/* The template colours every link in a table; an icon button keeps its own colour */
+body[class] .main-content .table a.btn-icon { color: var(--bs-btn-color); }
+body[class] .main-content .table a.btn-icon:is(:hover, :focus-visible, :active) { color: var(--bs-btn-hover-color); }
+
+body[class] .btn .text-danger, body[class] .btn .text-info { color: inherit !important; }
+
+/* --- Forms --------------------------------------------------------------------------------------- */
+body[class] .form-label {
+  width: auto;
+  margin: 0 0 5px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--app-text);
+}
+
+body[class] .form-check-label { color: var(--app-text); }
+
+body[class] .form-control,
+body[class] .form-select,
+body[class] .input-group-text,
+body[class] .input-group-with-icon {
+  height: var(--control-h);
+  min-height: var(--control-h);
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-input-border) !important;
+  border-radius: var(--app-radius-sm);
+  color: var(--app-text);
+  font-size: var(--fs-input);
+  line-height: 1.4;
+  transition: border-color var(--app-ease), box-shadow var(--app-ease);
+}
+
+body[class] .form-control { padding: 0 10px; }
+body[class] .form-select { padding: 0 28px 0 10px; background-size: 11px 9px; background-position: right 9px center; }
+/* Bootstrap's arrow, which follows the theme; the template's is a pale picture */
+body[class] .form-select:not([multiple]) { background-image: var(--bs-form-select-bg-img), var(--bs-form-select-bg-icon, none); }
+body[class] textarea.form-control { height: auto; min-height: 72px; padding: 8px 10px; }
+body[class] .form-control[type="file"] { padding: 0 10px; line-height: calc(var(--control-h) - 2px); }
+body[class] .form-control[type="file"]::file-selector-button { margin: 0 10px 0 -10px; padding: 0 12px; height: 100%; border: 0; border-right: 1px solid var(--app-input-border); background: var(--app-surface-2); color: var(--app-text); }
+
+/* The wrapper draws the border; its contents don't draw a second one */
+body[class] .input-group-with-icon { overflow: visible; }
+body[class] .input-group-with-icon .form-control,
+body[class] .input-group-with-icon input,
+body[class] .input-group-with-icon .input-icon {
+  height: 100%;
+  min-height: 0;
+  border: 0 !important;
+  background: transparent;
+  color: var(--app-text);
+}
+
+body[class] .input-group-with-icon input { padding: 0 10px; font-size: var(--fs-input); }
+body[class] .input-group-with-icon .input-icon { flex: 0 0 32px; width: 32px; font-size: 13px; color: var(--app-text-muted); }
+body[class] .input-group-with-icon .input-icon + input { padding-left: 0; }
+
+body[class] .input-group-with-icon .form-control,
+body[class] .input-group-with-icon .react-datepicker-wrapper { flex: 1 1 auto; min-width: 0; width: 100%; }
+body[class] .input-group-with-icon .react-datepicker-wrapper,
+body[class] .input-group-with-icon .react-datepicker__input-container { height: 100%; }
+body[class] .react-datepicker__input-container input { width: 100%; }
+
+body[class] .form-control:focus,
+body[class] .form-select:focus,
+body[class] .input-group-with-icon:focus-within {
+  border-color: var(--app-primary) !important;
+  box-shadow: 0 0 0 3px var(--app-focus);
+  background-color: var(--app-surface);
+  color: var(--app-heading);
+}
+
+body[class] .input-group-with-icon .form-control:focus,
+body[class] .input-group-with-icon input:focus { box-shadow: none; outline: 0; }
+
+body[class] .form-control::placeholder,
+body[class] .input-group-with-icon input::placeholder { font-size: inherit; color: var(--app-text-muted); opacity: 0.8; }
+
+body[class] .form-control:disabled,
+body[class] .form-control[readonly],
+body[class] .form-select:disabled { background-color: var(--app-surface-2); }
+body[class] .form-select option { background: var(--app-surface); color: var(--app-text); }
+
+body[class] .form-check-input { padding: 0; background-color: var(--app-surface); border-color: var(--app-input-border); }
+body[class] .form-check:not(.form-switch) .form-check-input:not(:checked) { border-color: var(--app-input-border); }
+body[class] .form-check-input:checked { background-color: var(--app-primary); border-color: var(--app-primary); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--app-primary); vertical-align: middle; }
+body[class] p.text-danger { margin: 4px 0 0; font-size: var(--fs-sm); }
+
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--app-text);
+  -webkit-box-shadow: 0 0 0 1000px var(--app-surface) inset !important;
+}
+
+/* Search-and-choose boxes (react-select) */
+body[class] .async_select__control { min-height: var(--control-h); font-size: var(--fs-input); cursor: pointer; }
+body[class] .async_select__control--is-focused { border-color: var(--app-primary) !important; box-shadow: 0 0 0 3px var(--app-focus); }
+body[class] .async_select__value-container { padding: 0 0 0 10px; }
+body[class] .async_select__input-container { margin: 0; padding: 0; }
+body[class] .async_select__single-value,
+body[class] .async_select__placeholder { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body[class] .async_select__indicator-separator { display: none; }
+body[class] .async_select__indicator { padding: 0 6px; color: var(--app-text-muted); }
+body[class] .async_select__indicator svg { width: 15px; height: 15px; }
+/* Above the sticky table header below it */
+body[class] .async_select__menu { z-index: 20; margin-top: 4px; border-radius: var(--app-radius-sm); overflow: hidden; box-shadow: var(--app-shadow-lg); }
+body[class] .async_select__option { padding: 7px 10px; font-size: var(--fs-base); cursor: pointer; }
+
+/* --- Filter bar above a list ------------------------------------------------------------------------ */
+.filter-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); gap: 8px; }
+.filter-bar > .filter-search { grid-column: span 2; }
+.filter-bar > .btn { justify-self: start; }
+body[class] .card .card-body:has(> .filter-bar) { padding-bottom: 2px; }
+.filter-note { padding: 10px 16px 0; font-size: var(--fs-sm); font-weight: 600; color: var(--app-heading); }
+
+@media (min-width: 1200px) {
+  .filter-bar { grid-template-columns: minmax(150px, 1.3fr) repeat(6, minmax(0, 1fr)) auto; }
+  .filter-bar > .filter-search { grid-column: auto; }
+}
+
+/* --- Tables ------------------------------------------------------------------------------------------- */
+body[class] .table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--app-text);
+  --bs-table-striped-bg: transparent;
+  --bs-table-striped-color: var(--app-text);
+  --bs-table-hover-bg: var(--app-hover);
+  --bs-table-hover-color: var(--app-heading);
+  min-width: 100%;
+  margin: 0;
+  font-size: var(--fs-base);
+  color: var(--app-text);
+  border-color: var(--app-border);
+}
+
+body[class] .table > thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 12px !important;
+  background: var(--app-surface-2);
+  color: var(--app-text-muted);
+  font-size: var(--fs-sm) !important;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  border: 0 !important;
+  box-shadow: inset 0 -1px 0 var(--app-border);
+}
+
+body[class] .table > tbody > tr > td {
+  padding: 5px 12px !important;
+  height: 40px;
+  font-size: var(--fs-base) !important;
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: middle;
+  border: 0 !important;
+  border-bottom: 1px solid var(--app-border) !important;
+}
+
+body[class] .table > tbody > tr:last-child > td { border-bottom: 0 !important; }
+
+body[class] .table > tbody > tr > td:not([class*="text-"]),
+body[class] .table.table-striped > tbody > tr:nth-of-type(odd) > td:not([class*="text-"]),
+body[class] .table.table-striped > tbody > tr:hover > td:not([class*="text-"]) { color: var(--app-text); }
+body[class] .table > tbody > tr:nth-of-type(n) > td:first-child:not([class*="text-"]),
+body[class] .table > tbody > tr:nth-of-type(n) > td.cell-title.cell-title:not([class*="text-"]) { color: var(--app-heading); font-weight: 500; }
+body[class] .table input[type="checkbox"] { display: block; width: 14px; height: 14px; margin: 0; cursor: pointer; }
+
+body[class] .page-enter .table td a:not(.btn) { color: var(--app-link); }
+body[class] .table .btn-box { display: flex; justify-content: flex-start; gap: 6px; width: max-content; margin: 0; }
+body[class] .table .cell-title { max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
+body[class] .table .wrap-cell { min-width: 260px; white-space: normal; }
+body[class] .table .lead-date { font-size: var(--fs-xs); font-weight: 400; color: var(--app-text-muted); }
+
+/* Status: a soft pill in the status's own colour */
+.status-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: nowrap;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  border-radius: 999px;
+}
+
+/* Lists scroll inside the page, so filters, headings and forms stay in view.
+   --list-offset: height of everything on the page except the list itself. */
+body[class] .table-wrapper,
+body[class] .panel-body > .table-responsive { max-height: max(320px, calc(100vh - var(--list-offset, 200px))); overflow: auto; scrollbar-width: thin; }
+body[class] .panel-body > .table-responsive { --list-offset: 164px; border-radius: calc(var(--app-radius) - 1px); }
+body[class] .main-content:has(.filter-bar) { --list-offset: 264px; }
+body[class] .table-wrapper:has(~ .table-bottom-control) { --list-offset: 285px; }
+body[class] .page-enter:not(:has(> .main-content)) { --list-offset: 223px; }
+body[class] .page-enter:has(.stat-strip) { --list-offset: 238px; }
+body[class] .page-enter:has(.card .stat-strip) { --list-offset: 308px; }
+/* Reports on a phone: a long name wraps instead of pushing the counts out of view */
+@media (max-width: 767px) {
+  body[class] .page-enter:not(:has(> .main-content)) .table > * > tr > :first-child { white-space: normal; }
+}
+
+/* A list inside a padded card runs edge to edge, like the other lists */
+body[class] .card-body > .table-wrapper, body[class] .card-body > .table-bottom-control { margin-inline: -1rem; }
+body[class] .card-body.p-3:has(> .table-wrapper) { padding-bottom: 0 !important; }
+body[class] .card-body.p-3:has(> .table-wrapper:first-child) { padding-top: 0 !important; }
+body[class] .card-body > .table-wrapper:last-child { border-radius: 0 0 var(--app-radius) var(--app-radius); }
+body[class] .card-body > .table-wrapper:first-child:last-child { border-radius: calc(var(--app-radius) - 1px); }
+
+body[class] .table-bottom-control { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 16px; border: 0; }
+.table-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body[class] .table-tools .form-select { width: auto; }
+.last-refresh { font-size: var(--fs-xs); color: var(--app-text-muted); }
+body[class] .main-content .table-bottom-control .dataTables_info { padding: 0; font-size: var(--fs-sm); color: var(--app-text-muted); }
+.table-tools .dataTables_info { margin-right: 4px; }
+body[class] .dataTables_paginate { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 0; }
+
+body[class] .main-content .dataTables_paginate .btn {
+  width: auto;
+  min-width: var(--icon-btn);
+  height: var(--icon-btn);
+  min-height: 0;
+  margin: 0;
+  padding: 0 6px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1;
+  background: transparent;
+  border: 0;
+  color: var(--app-text);
+  box-shadow: none;
+}
+
+body[class] .main-content .dataTables_paginate .btn:hover:not(:disabled) { background: var(--app-hover); color: var(--app-heading); }
+body[class] .main-content .dataTables_paginate .btn.current { background: var(--app-primary-soft); color: var(--app-link); font-weight: 600; }
+
+/* Numbers above a report */
+.stat-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid var(--app-border); }
+/* Report filters: the same space above and below */
+body[class] .card-body.p-3 > .row.mb-2:last-child { margin-bottom: 0 !important; }
+.card-form .card + .custom-btn-box { margin-top: var(--gap); }
+.stat-strip:not(.card *) { background: var(--app-surface); border: 1px solid var(--app-border); border-radius: var(--app-radius); }
+.stat-strip > div { display: grid; gap: 2px; padding: 12px 16px; }
+.stat-strip > div + div { border-left: 1px solid var(--app-border); }
+
+/* --- Forms made of side-by-side cards ---------------------------------------------------------------- */
+body[class] .card-form .row > [class*="col-lg"] > .card:not(:has(+ .custom-btn-box)) { height: 100%; }
+.card-form .pt-3 { padding-top: 0 !important; }
+.card-form .card-body > [class*="col-"] + [class*="col-"] { margin-top: 12px; }
+
+/* --- Lead form ------------------------------------------------------------------------------------------- */
+.lead-form { display: grid; gap: var(--gap); align-items: start; }
+
+@media (min-width: 992px) {
+  .lead-form { grid-template-columns: 1fr 1fr; }
+  .lead-form-wide { grid-column: 1 / -1; }
+  .lead-form-tall { grid-row: span 2; }
+}
+
+.lead-form .pb-3 { padding-bottom: 0 !important; }
+.lead-form-history { max-height: 190px; }
+body[class] .scrollContainer { padding: 2px 6px 2px 2px; scrollbar-width: thin; }
+body[class] .scrollContainer .scrollContainer { max-height: none; padding: 0; overflow: visible; }
+.whatsapp-icon { font-size: 17px; color: #1fa855; }
+
+/* --- Menus, pop-ups, messages ------------------------------------------------------------------------------ */
+body[class] .dropdown-menu {
+  min-width: 190px;
+  padding: 4px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow-lg);
+  color: var(--app-text);
+  font-size: var(--fs-base);
+  overflow: hidden;
+}
+
+body[class] .dropdown-menu.show { animation: pop-in 0.14s ease-out; }
+body[class] .profile-btn-wrapper .dropdown-menu.show { top: calc(100% + 6px); }
+/* The template's arrows under an open header button no longer touch the menu */
+body[class] .header-btn.show::after, body[class] .profile-btn.show::after { display: none; }
+body[class] .dropdown-menu .dropdown-txt { margin: -4px -4px 4px; padding: 10px 14px; font-size: var(--fs-base); text-align: left !important; background: var(--app-surface-2); border-bottom: 1px solid var(--app-border); }
+body[class] .dropdown-menu .dropdown-txt p { font-weight: 600; color: var(--app-heading) !important; }
+body[class] .dropdown-menu .dropdown-txt span { margin: 0; font-size: var(--fs-sm); color: var(--app-text-muted) !important; }
+body[class] .dropdown-item { padding: 7px 10px; font-size: var(--fs-base); color: var(--app-text); border-radius: calc(var(--app-radius) - 4px); transition: background-color var(--app-ease); }
+body[class] .dropdown-item:hover, body[class] .dropdown-item:focus { background: var(--app-hover); color: var(--app-heading); }
+body[class] .dropdown-item .dropdown-icon { width: 20px; font-size: 13px; color: var(--app-text-muted); }
+
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } }
+
+body[class] .modal .modal-content {
+  background: var(--app-surface);
+  color: var(--app-text);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  box-shadow: var(--app-shadow-lg);
+}
+
+body[class] .modal .modal-header, body[class] .modal .modal-footer { padding: 12px 16px; border-color: var(--app-border); background: transparent; }
+body[class] .modal .modal-body { padding: 16px; }
+body[class] .modal .modal-title { font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--app-heading); }
+/* The template used a white picture here, so the button could not be seen in either theme */
+body[class] .btn-close {
+  padding: 6px;
+  font-size: 11px;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23000'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/%3e%3c/svg%3e");
+}
+:root[data-bs-theme="dark"] .btn-close { filter: invert(1) grayscale(1) brightness(2); }
+
+body[class] .swal2-popup {
+  width: 340px;
+  padding: 20px 20px 18px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-size: var(--fs-base);
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+}
+
+body[class] .swal2-icon { margin: 0 auto 10px; font-size: 8.5px; }
+body[class] .swal2-title { padding: 0; font-size: 16px; color: var(--app-heading); }
+body[class] .swal2-html-container { margin: 6px 0 0; font-size: var(--fs-base); color: var(--app-text-muted); }
+body[class] .swal2-actions { margin: 16px 0 0; gap: 8px; }
+body[class] .swal2-styled { margin: 0; padding: 0 14px; min-height: var(--control-h); font-size: var(--fs-base); font-weight: 500; border-radius: var(--app-radius-sm); }
+
+:root:root {
+  --toastify-color-light: var(--app-surface);
+  --toastify-text-color-light: var(--app-text);
+  --toastify-font-family: var(--app-font), system-ui, sans-serif;
+  --toastify-toast-min-height: 44px;
+  --toastify-toast-width: 300px;
+}
+
+body[class] .Toastify__toast { padding: 10px 12px; font-size: var(--fs-base); border: 1px solid var(--app-border); border-radius: var(--app-radius); box-shadow: var(--app-shadow-lg); }
+body[class] .Toastify__close-button { color: var(--app-text); }
+
+/* --- Date pickers -------------------------------------------------------------------------------------------- */
+body[class] .react-datepicker {
+  background: var(--app-surface);
+  border-color: var(--app-border);
+  border-radius: var(--app-radius);
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  box-shadow: var(--app-shadow-lg);
+  overflow: hidden;
+}
+
+body[class] .react-datepicker-popper { z-index: 1050; }
+
+body[class] .react-datepicker__header,
+body[class] .react-datepicker__time-container,
+body[class] .react-datepicker__time-container .react-datepicker__time,
+body[class] .react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box {
+  background: var(--app-surface) !important;
+  border-color: var(--app-border);
+}
+
+body[class] .react-datepicker__header { background: var(--app-surface-2) !important; }
+body[class] .react-datepicker__current-month,
+body[class] .react-datepicker-time__header { font-size: var(--fs-base); font-weight: 600; }
+body[class] .react-datepicker__day-name,
+body[class] .react-datepicker__day { width: 28px; line-height: 28px; margin: 1px; }
+
+body[class] .react-datepicker__current-month,
+body[class] .react-datepicker-time__header,
+body[class] .react-datepicker__day-name,
+body[class] .react-datepicker__day,
+body[class] .react-datepicker__time-list-item { color: var(--app-text); }
+
+body[class] .react-datepicker__day--disabled,
+body[class] .react-datepicker__time-list-item--disabled { color: var(--app-text-muted) !important; opacity: 0.5; }
+
+body[class] .react-datepicker__day:hover,
+body[class] .react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box ul.react-datepicker__time-list li.react-datepicker__time-list-item:hover { background: var(--app-hover); }
+
+body[class] .react-datepicker__day--selected,
+body[class] .react-datepicker__day--keyboard-selected,
+body[class] .react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box ul.react-datepicker__time-list li.react-datepicker__time-list-item--selected { background: var(--app-primary) !important; color: #fff; }
+
+body[class] .react-datepicker__triangle { display: none; }
+
+/* --- Sign-in pages --------------------------------------------------------------------------------------------- */
+body[class] .main-content.login-panel .login-body {
+  width: 100%;
+  max-width: 360px;
+  padding: 24px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  box-shadow: var(--app-shadow-lg);
+}
+
+body[class] .main-content.login-panel .container { max-width: 1140px; display: grid; align-items: center; justify-items: end; min-height: 480px; }
+body[class] .main-content.login-panel .container > * { width: 100%; }
+body[class] .main-content.login-panel .login-body .top { margin: 0 0 20px; padding: 0; border: 0; }
+body[class] .main-content.login-panel .login-body .top.top { height: auto; }
+body[class] .main-content.login-panel .login-body .bottom { padding: 0; }
+body[class] .main-content.login-panel .login-body form { display: grid; gap: 14px; }
+body[class] .main-content.login-panel .login-body form > * { margin: 0 !important; }
+body[class] .main-content.login-panel .login-body form > .mt-3:empty { display: none; }
+body[class] .main-content.login-panel .login-body form a.fs-14 { font-size: var(--fs-sm); }
+/* The old paper texture was 588 KB and drawn at 8% strength */
+body[class] .main-content::after { background-image: none; }
+body[class] .main-content.login-panel .form-check, body[class] .main-content.login-panel .form-check-label { font-size: var(--fs-sm); }
+body[class] .main-content.login-panel .form-check { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; min-height: 0; }
+body[class] .main-content.login-panel .login-body form > .d-flex { align-items: center; }
+body[class] .main-content.login-panel .form-check-label { padding: 0; }
+body[class] .main-content.login-panel .form-check-input { float: none; width: 15px; height: 15px; margin: 0; }
+body[class] .main-content.login-panel .login-body .logo img { height: 30px; width: auto; }
+body[class] .main-content.login-panel .panel-title { margin: 0; font-size: var(--fs-md); font-weight: 600; text-transform: none !important; }
+body[class] .main-content.login-panel .form-control,
+body[class] .main-content.login-panel .input-group-text,
+body[class] .main-content.login-panel .login-btn { height: 38px; min-height: 38px; }
+body[class] .main-content.login-panel .panel-title,
+body[class] .main-content.login-panel a,
+body[class] .main-content.login-panel .form-check-label { color: var(--app-heading); }
+body[class] .main-content.login-panel .footer { background: transparent; }
+/* Background picture; the houses stay on the left, clear of the card. Dark: its night version */
+body[class] .main-content.login-panel.login-panel-3 { background: url(/assets/images/login-city.webp) 15% center / cover no-repeat; }
+:root[data-bs-theme="dark"] body .main-content.login-panel.login-panel-3 { background-image: url(/assets/images/login-city-dark.webp); }
+
+/* The logo art has white lettering; light mode uses the black version */
+.logo-on-dark { display: none; }
+:root[data-bs-theme="dark"] .logo-on-dark { display: inline-block; }
+:root[data-bs-theme="dark"] .logo-on-light { display: none; }
+
+body[class] .os-scrollbar {
+  --os-handle-bg: var(--app-surface-3);
+  --os-handle-bg-hover: var(--app-text-muted);
+  --os-handle-bg-active: var(--app-text-muted);
+}
+
+@media (max-width: 991px) {
+  /* The bell and the theme switch sit beside the profile picture; there was no way to reach them */
+  .header-clock, .fullscreen-btn.header-btn { display: none !important; }
+  body[class] .header .header-collapse-group { position: static; display: block; width: auto; height: auto; padding: 0 !important; border: 0; }
+  body[class] .header .header-right-btns { flex-wrap: nowrap; gap: 0; }
+  body[class] .header .profile-btn { padding: 0 2px; gap: 3px; }
+  body[class] .header .nav-close-btn button { padding: 0; }
+  body[class] .header .nav-close-btn { margin-left: 6px; }
+  .reminder-panel { position: fixed !important; top: calc(var(--header-h) + 6px) !important; right: 12px !important; left: 12px; width: auto !important; }
+  body[class] .table-bottom-control { padding: 10px 12px; }
+  body[class] .panel-body > .table-responsive { max-height: 60vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* --- Copy protection (component/layout/CopyGuard.tsx) ---------------------------------------------------------- */
+html.no-copy body, html.no-copy body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html.no-copy body :is(input, textarea, [contenteditable="true"]) { -webkit-user-select: text; user-select: text; }
+@media print {
+  html.no-copy body > * { display: none !important; }
+  html.no-copy body::before { content: "Printing is turned off in this app."; }
+}

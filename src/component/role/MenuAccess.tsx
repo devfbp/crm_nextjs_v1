@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { getCachedJson } from "@/component/utils/api-cache";
 import "./Form.scss";
 
 interface MenuItem {
@@ -44,14 +45,7 @@ const MenuAccess = ({ records }: any) => {
   useEffect(() => {
     const fetchMenu = async () => {
       try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}menu`
-        );
-
-        if (!res.ok) throw new Error("Failed to fetch menu data");
-
-        const data = await res.json();
-        setMenuData(data);
+        setMenuData(await getCachedJson("menu"));
       } catch (err: any) {
         setError(err.message);
       } finally {

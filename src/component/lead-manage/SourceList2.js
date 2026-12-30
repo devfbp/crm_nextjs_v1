@@ -7,7 +7,7 @@ export default function List({ form, setForm, setSelectedSourceId }) {
   const loadOptions = async (inputValue) => {
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/source?limit=5&search=${encodeURIComponent(inputValue)}`
+        `${process.env.NEXT_PUBLIC_API_URL}source?limit=5&search=${encodeURIComponent(inputValue)}`
       );
       const data = await res.json();
 
@@ -40,7 +40,7 @@ export default function List({ form, setForm, setSelectedSourceId }) {
     const fetchSource = async () => {
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/source?source_id=${form.source_id}`
+          `${process.env.NEXT_PUBLIC_API_URL}source?source_id=${form.source_id}`
         );
         const data = await res.json();
 

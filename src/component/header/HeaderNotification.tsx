@@ -99,8 +99,8 @@ const HeaderNotification = () => {
               top: "-4px",
               right: "-4px",
               fontSize: "10px",
-              minWidth: "18px",
-              height: "18px",
+              minWidth: "16px",
+              height: "16px",
               borderRadius: "9px",
               display: "flex",
               alignItems: "center",
@@ -116,18 +116,19 @@ const HeaderNotification = () => {
 
       {/* Dropdown */}
       <div
+        className="reminder-panel"
         style={{
           display: notificationShow ? "block" : "none",
           position: "absolute",
           right: 0,
           top: "calc(100% + 10px)",
-          width: "360px",
+          width: "min(330px, calc(100vw - 24px))",
           maxHeight: "480px",
           overflowY: "auto",
           borderRadius: "12px",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.18)",
-          background: "var(--bs-body-bg)",
-          color: "var(--bs-body-color)",
+          boxShadow: "var(--app-shadow-lg)",
+          background: "var(--app-surface)",
+          color: "var(--app-text)",
           border: "1px solid var(--bs-border-color)",
           zIndex: 1050,
         }}
@@ -135,24 +136,24 @@ const HeaderNotification = () => {
         {/* Header */}
         <div
           style={{
-            padding: "14px 18px",
+            padding: "10px 14px",
             borderBottom: "1px solid var(--bs-border-color)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
           }}
         >
-          <span style={{ fontWeight: 600, fontSize: "14px", color: "var(--bs-body-color)" }}>
+          <span style={{ fontWeight: 600, fontSize: "13px", color: "var(--app-text)" }}>
             <i
               className="fa-light fa-bell me-2"
-              style={{ color: "#6c63ff" }}
+              style={{ color: "var(--app-link)" }}
             ></i>
             Lead Reminders
           </span>
           {reminderRecords.length > 0 && (
             <span
               style={{
-                background: "linear-gradient(135deg, #6c63ff, #a855f7)",
+                background: "var(--app-primary)",
                 borderRadius: "10px",
                 padding: "2px 8px",
                 fontSize: "11px",
@@ -171,14 +172,14 @@ const HeaderNotification = () => {
             style={{
               padding: "32px 18px",
               textAlign: "center",
-              color: "var(--bs-secondary-color, #6c757d)",
-              fontSize: "13px",
+              color: "var(--app-text-muted)",
+              fontSize: "12px",
             }}
           >
             <i
               className="fa-light fa-bell-slash"
               style={{
-                fontSize: "28px",
+                fontSize: "20px",
                 marginBottom: "8px",
                 display: "block",
               }}
@@ -190,7 +191,7 @@ const HeaderNotification = () => {
             <div
               key={notif.lead_id}
               style={{
-                padding: "14px 18px",
+                padding: "10px 14px",
                 borderBottom: "1px solid var(--bs-border-color)",
                 display: "flex",
                 gap: "12px",
@@ -199,7 +200,7 @@ const HeaderNotification = () => {
                 cursor: "pointer",
               }}
               onMouseEnter={(e) =>
-                (e.currentTarget.style.background = "rgba(108,99,255,0.08)")
+                (e.currentTarget.style.background = "var(--app-hover)")
               }
               onMouseLeave={(e) =>
                 (e.currentTarget.style.background = "transparent")
@@ -208,11 +209,11 @@ const HeaderNotification = () => {
               {/* Icon */}
               <div
                 style={{
-                  width: "36px",
-                  height: "36px",
+                  width: "28px",
+                  height: "28px",
                   borderRadius: "50%",
-                  background: "linear-gradient(135deg, #6c63ff22, #a855f722)",
-                  border: "1px solid #6c63ff55",
+                  background: "var(--app-primary-soft)",
+                  border: "1px solid var(--app-border)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -221,7 +222,7 @@ const HeaderNotification = () => {
               >
                 <i
                   className="fa-light fa-clock"
-                  style={{ color: "#6c63ff", fontSize: "15px" }}
+                  style={{ color: "var(--app-link)", fontSize: "13px" }}
                 ></i>
               </div>
 
@@ -231,7 +232,7 @@ const HeaderNotification = () => {
                   style={{
                     fontWeight: 600,
                     fontSize: "13px",
-                    color: "var(--bs-body-color)",
+                    color: "var(--app-text)",
                     whiteSpace: "nowrap",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
@@ -242,7 +243,7 @@ const HeaderNotification = () => {
                 <div
                   style={{
                     fontSize: "12px",
-                    color: "var(--bs-secondary-color, #6c757d)",
+                    color: "var(--app-text-muted)",
                     marginTop: "2px",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
@@ -254,7 +255,7 @@ const HeaderNotification = () => {
                 <div
                   style={{
                     fontSize: "11px",
-                    color: "#6c63ff",
+                    color: "var(--app-link)",
                     marginTop: "4px",
                     display: "flex",
                     alignItems: "center",
@@ -267,11 +268,11 @@ const HeaderNotification = () => {
                   ></i>
                   {showDateTime(notif.remind_at)}
                   <span
-                    style={{ color: "var(--bs-secondary-color, #6c757d)", margin: "0 4px" }}
+                    style={{ color: "var(--app-text-muted)", margin: "0 4px" }}
                   >
                     ·
                   </span>
-                  <span style={{ color: "var(--bs-secondary-color, #6c757d)" }}>
+                  <span style={{ color: "var(--app-text-muted)" }}>
                     {showDateTime(notif.schedule_date_time)}
                   </span>
                 </div>
@@ -290,7 +291,7 @@ const HeaderNotification = () => {
                   href={`/leads/${notif.lead_id}/edit`}
                   style={{
                     fontSize: "11px",
-                    background: "linear-gradient(135deg, #6c63ff, #a855f7)",
+                    background: "var(--app-primary)",
                     color: "#fff",
                     borderRadius: "6px",
                     padding: "3px 8px",
@@ -304,8 +305,8 @@ const HeaderNotification = () => {
                 <button
                   style={{
                     fontSize: "11px",
-                    background: "var(--bs-tertiary-bg, rgba(0,0,0,0.06))",
-                    color: "var(--bs-secondary-color, #6c757d)",
+                    background: "var(--app-surface-2)",
+                    color: "var(--app-text-muted)",
                     border: "none",
                     borderRadius: "6px",
                     padding: "3px 8px",
@@ -313,7 +314,7 @@ const HeaderNotification = () => {
                   }}
                   onClick={() => acknowledge(notif.lead_reminder_id)}
                 >
-                  
+                  Dismiss
                 </button>
               </div>
             </div>
@@ -333,7 +334,7 @@ const HeaderNotification = () => {
               style={{
                 background: "none",
                 border: "none",
-                color: "var(--bs-secondary-color, #6c757d)",
+                color: "var(--app-text-muted)",
                 fontSize: "12px",
                 cursor: "pointer",
               }}

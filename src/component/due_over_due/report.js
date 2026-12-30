@@ -16,7 +16,7 @@ export default function DueOverDueReportComponent(props) {
     setLoading(true);
     setError(null);
     try {
-      let url = `${process.env.NEXT_PUBLIC_API_URL}/reports/due-overdue-report?`;
+      let url = `${process.env.NEXT_PUBLIC_API_URL}reports/due-overdue-report?`;
       if (filters.from_date && filters.to_date) {
         url += `&from_date=${filters.from_date}`;
       }
@@ -34,7 +34,6 @@ export default function DueOverDueReportComponent(props) {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${process.env.NEXT_PUBLIC_BEARER_TOKEN || ""}`,
           },
         }
       );
@@ -57,42 +56,17 @@ export default function DueOverDueReportComponent(props) {
   }, [filters]);
   return (
     <>
-      <div id="leadsDiv">
-        <div className="table-wrapper">
-          <table id="leadsTable" className="table table-hover table-striped">
-            <thead>
-              <tr>
-                <th>
-                  <div className="text-center">Due Today</div></th>
-                <th>
-                  <div className="text-center">Over Due</div>
-                </th>
-                <th>
-                  <div className="text-center">Not Scheduled</div>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <div className="text-center">
-                    {dataList.dueCount}
-                  </div>
-                </td>
-                <td>
-                  <div className="text-center">
-                    {dataList.overdueCount}
-                  </div>
-                </td>
-                <td>
-                  <div className="text-center">
-                    {dataList.notscheduledCount}
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <div className="stat-strip">
+        {[
+          { label: "Due Today", count: dataList.dueCount },
+          { label: "Over Due", count: dataList.overdueCount },
+          { label: "Not Scheduled", count: dataList.notscheduledCount },
+        ].map(({ label, count }) => (
+          <div key={label}>
+            <div className="stat-label">{label}</div>
+            <div className="stat-value">{count?.toLocaleString("en-US") ?? "–"}</div>
+          </div>
+        ))}
       </div>
       {/* Pagination */}
       {/* <PaginationSection

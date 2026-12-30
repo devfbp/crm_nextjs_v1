@@ -14,7 +14,7 @@ const LoginStatusContent = () => {
       <div className="login-body">
         <div className="top d-flex justify-content-between align-items-center">
           <div className="logo">
-            <img src="assets/images/logo-black.png" alt="Logo" />
+            <img src="/assets/images/logo-black.png" alt="Logo" />
           </div>
           <Link href="/">
             <i className="fa-duotone fa-house-chimney"></i>

@@ -1,0 +1,58 @@
+/*
+  Font Awesome, plus small font files with only the icons this CRM shows (about 17 KB together,
+  the full files are about 800 KB). Any other icon still works: it is outside the ranges below,
+  so the browser loads the full file for it.
+  The import is here because these rules only win when they come after it.
+*/
+@import "../../public/assets/css/all.min.css";
+
+@font-face {
+  font-family: "Font Awesome 6 Pro";
+  font-style: normal;
+  font-weight: 100;
+  font-display: block;
+  src: url("../../public/assets/webfonts/crm-icons-400.woff2") format("woff2");
+  unicode-range: U+20, U+E0AE, U+E0CC, U+E0D2, U+E0DC, U+E1BC, U+E1DA, U+E28F, U+E3AF, U+E473, U+E479, U+E509, U+F007, U+F00C, U+F00D, U+F011, U+F013, U+F015, U+F017, U+F023, U+F02C, U+F030, U+F044, U+F058, U+F059, U+F065, U+F066, U+F06A, U+F06E, U+F070, U+F071, U+F07C, U+F08B, U+F095, U+F0A1, U+F0AC, U+F0C0, U+F0CE, U+F0E0, U+F0F3, U+F0FE, U+F104, U+F105, U+F106, U+F107, U+F133, U+F141, U+F156, U+F186, U+F1EC, U+F1F6, U+F234, U+F274, U+F290, U+F2A0, U+F2B5, U+F2B9, U+F2BD, U+F2ED, U+F310, U+F354, U+F3C5, U+F4A6, U+F4AD, U+F4B6, U+F4FE, U+F500, U+F506, U+F508, U+F568, U+F570, U+F5FD, U+F82D;
+}
+@font-face {
+  font-family: "Font Awesome 6 Pro";
+  font-style: normal;
+  font-weight: 300;
+  font-display: block;
+  src: url("../../public/assets/webfonts/crm-icons-400.woff2") format("woff2");
+  unicode-range: U+20, U+E0AE, U+E0CC, U+E0D2, U+E0DC, U+E1BC, U+E1DA, U+E28F, U+E3AF, U+E473, U+E479, U+E509, U+F007, U+F00C, U+F00D, U+F011, U+F013, U+F015, U+F017, U+F023, U+F02C, U+F030, U+F044, U+F058, U+F059, U+F065, U+F066, U+F06A, U+F06E, U+F070, U+F071, U+F07C, U+F08B, U+F095, U+F0A1, U+F0AC, U+F0C0, U+F0CE, U+F0E0, U+F0F3, U+F0FE, U+F104, U+F105, U+F106, U+F107, U+F133, U+F141, U+F156, U+F186, U+F1EC, U+F1F6, U+F234, U+F274, U+F290, U+F2A0, U+F2B5, U+F2B9, U+F2BD, U+F2ED, U+F310, U+F354, U+F3C5, U+F4A6, U+F4AD, U+F4B6, U+F4FE, U+F500, U+F506, U+F508, U+F568, U+F570, U+F5FD, U+F82D;
+}
+@font-face {
+  font-family: "Font Awesome 6 Pro";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../../public/assets/webfonts/crm-icons-400.woff2") format("woff2");
+  unicode-range: U+20, U+E0AE, U+E0CC, U+E0D2, U+E0DC, U+E1BC, U+E1DA, U+E28F, U+E3AF, U+E473, U+E479, U+E509, U+F007, U+F00C, U+F00D, U+F011, U+F013, U+F015, U+F017, U+F023, U+F02C, U+F030, U+F044, U+F058, U+F059, U+F065, U+F066, U+F06A, U+F06E, U+F070, U+F071, U+F07C, U+F08B, U+F095, U+F0A1, U+F0AC, U+F0C0, U+F0CE, U+F0E0, U+F0F3, U+F0FE, U+F104, U+F105, U+F106, U+F107, U+F133, U+F141, U+F156, U+F186, U+F1EC, U+F1F6, U+F234, U+F274, U+F290, U+F2A0, U+F2B5, U+F2B9, U+F2BD, U+F2ED, U+F310, U+F354, U+F3C5, U+F4A6, U+F4AD, U+F4B6, U+F4FE, U+F500, U+F506, U+F508, U+F568, U+F570, U+F5FD, U+F82D;
+}
+@font-face {
+  font-family: "Font Awesome 6 Pro";
+  font-style: normal;
+  font-weight: 900;
+  font-display: block;
+  src: url("../../public/assets/webfonts/crm-icons-900.woff2") format("woff2");
+  unicode-range: U+20, U+E0AE, U+E0CC, U+E0D2, U+E0DC, U+E1BC, U+E1DA, U+E28F, U+E3AF, U+E473, U+E479, U+E509, U+F007, U+F00C, U+F00D, U+F011, U+F013, U+F015, U+F017, U+F023, U+F02C, U+F030, U+F044, U+F058, U+F059, U+F065, U+F066, U+F06A, U+F06E, U+F070, U+F071, U+F07C, U+F08B, U+F095, U+F0A1, U+F0AC, U+F0C0, U+F0CE, U+F0E0, U+F0F3, U+F0FE, U+F104, U+F105, U+F106, U+F107, U+F133, U+F141, U+F156, U+F186, U+F1EC, U+F1F6, U+F234, U+F274, U+F290, U+F2A0, U+F2B5, U+F2B9, U+F2BD, U+F2ED, U+F310, U+F354, U+F3C5, U+F4A6, U+F4AD, U+F4B6, U+F4FE, U+F500, U+F506, U+F508, U+F568, U+F570, U+F5FD, U+F82D;
+}
+@font-face {
+  font-family: "Font Awesome 6 Brands";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../../public/assets/webfonts/crm-brands-400.woff2") format("woff2");
+  unicode-range: U+20, U+F099, U+F0E1, U+F167, U+F16D, U+F1A0, U+F231, U+F232, U+F39E;
+}
+
+/* The rupee sign from the text font on its own; the file it comes from is 83 KB */
+@font-face {
+  font-family: "CRM Rupee";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../public/assets/webfonts/crm-rupee.woff2") format("woff2");
+  unicode-range: U+20B9;
+}

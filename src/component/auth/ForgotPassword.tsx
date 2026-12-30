@@ -4,7 +4,6 @@ import Link from "next/link";
 import Footer from "../footer/Footer";
 import { useRouter } from 'next/navigation';
 import { toast } from "react-toastify";
-import { set } from "date-fns";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
@@ -25,12 +24,11 @@ const ForgotPassword = () => {
       method: 'POST',
       body: JSON.stringify({ email }),
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.NEXT_PUBLIC_BEARER_TOKEN}`
+        'Content-Type': 'application/json'
       }
     });
     if (res.ok) {      
-      toast.success("New Password has been sent to your email.");
+      toast.success("If this email has an account, a reset link has been sent to it.");
       setTimeout(() => {
         setLoading(false);
         if (typeof window !== "undefined") {
@@ -38,7 +36,7 @@ const ForgotPassword = () => {
         }
       }, 3000);
     } else {
-      toast.error("Invalid email address or not found.");
+      toast.error("Could not send the reset link. Please try again.");
       setLoading(false);
     }
   };
@@ -51,12 +49,13 @@ const ForgotPassword = () => {
       <div className="main-content login-panel login-panel-3 min-vh-100">
         <div className="container">
           <div className="d-flex justify-content-end">
-            <div className="login-body mb-10">
-              <div className="top d-flex justify-content-between align-items-center mb-10 mt-10">
+            <div className="login-body">
+              <div className="top d-flex justify-content-between align-items-center">
                 <div className="logo">
-                  <img src={process.env.NEXT_PUBLIC_BLACK_LOGO} alt="Logo" />
+                  <img className="logo-on-light" src="/assets/images/logo-black.png" alt="Logo" />
+                <img className="logo-on-dark" src={process.env.NEXT_PUBLIC_BIG_LOGO} alt="Logo" />
                 </div>
-                <h1 className="panel-title text-white text-uppercase">Forgot Password</h1>
+                <h1 className="panel-title text-uppercase">Forgot Password</h1>
               </div>
               <div className="bottom pt-0">
                 <form onSubmit={handleAction}>
@@ -68,7 +67,7 @@ const ForgotPassword = () => {
                   </div>
 
                   <div className="d-flex justify-content-between mb-25">
-                    <Link href="/login" className="text-white fs-14">
+                    <Link href="/login" className=" fs-14">
                       Login Here
                     </Link>
                   </div>

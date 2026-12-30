@@ -2,7 +2,6 @@
 import Loader from "@/component/Loader";
 import React, { useEffect, useState, useMemo } from "react";
 import { Table, Spinner, Alert } from "react-bootstrap";
-import { OverlayScrollbarsComponent } from "overlayscrollbars-react";
 import PaginationSection from "../PaginationSection";
 import UserName from "./UserName";
 import DeleteAction from "../action/Delete";
@@ -43,7 +42,7 @@ const ScrollDataTableSection: React.FC = () => {
 
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/website-lead`,
+          `${process.env.NEXT_PUBLIC_API_URL}website-lead`,
         );
 
         if (!response.ok) {
@@ -80,8 +79,7 @@ const ScrollDataTableSection: React.FC = () => {
           {/* Table */}
           {!loading && !error && (
             <>
-              <OverlayScrollbarsComponent>
-                <div style={{ maxHeight: "300px" }}>
+              <div className="table-wrapper">
                   <Table
                     hover
                     id="componentDataTable"
@@ -106,21 +104,20 @@ const ScrollDataTableSection: React.FC = () => {
                             <td>{team.email}</td>
                             <td>{team.phone}</td>
                             <td>{team.ipaddress}</td>
-                            <td>{team.message}</td>
-                            <td>{team.link}</td>                            
+                            <td className="wrap-cell">{team.message}</td>
+                            <td className="wrap-cell">{team.link}</td>
                           </tr>
                         ))
                       ) : (
                         <tr>
-                          <td colSpan={2} className="text-center py-3">
+                          <td colSpan={6} className="text-center py-3">
                             No data available
                           </td>
                         </tr>
                       )}
                     </tbody>
                   </Table>
-                </div>
-              </OverlayScrollbarsComponent>
+              </div>
 
               {/* Pagination */}
               {totalPages > 1 && (

@@ -1,8 +1,4 @@
-import { useRouter } from 'next/navigation';
-import Cryptr from "cryptr";
 import Cookies from 'js-cookie';
-import { se } from 'date-fns/locale';
-import { use } from 'react';
 
 export function navigatePage(path) {
     //   const router = useRouter();

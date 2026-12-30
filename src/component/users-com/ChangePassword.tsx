@@ -114,7 +114,7 @@ const InputForm: React.FC<InputFormProps> = ({ records, editid }) => {
 
   return (
     <>
-      <form className="row g-3" ref={formRef} onSubmit={handleSubmit}>
+      <form className="card-form" ref={formRef} onSubmit={handleSubmit}>
         <input type="hidden" name="id" value={editid} />
         <div className="row">
           <div className="col-lg-4">
@@ -145,7 +145,7 @@ const InputForm: React.FC<InputFormProps> = ({ records, editid }) => {
                         className="password-show"
                         onClick={() => togglePasswordVisibility('old')}
                       >
-                        <i className={`fa-duotone ${oldpasswordVisible ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                        <i className={`fa-regular ${oldpasswordVisible ? 'fa-eye-slash' : 'fa-eye'}`}></i>
                       </a>
                     </span>
                     {errors.old_password && (
@@ -175,7 +175,7 @@ const InputForm: React.FC<InputFormProps> = ({ records, editid }) => {
                         className="password-show"
                         onClick={() => togglePasswordVisibility('new')}
                       >
-                        <i className={`fa-duotone ${newpasswordVisible ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                        <i className={`fa-regular ${newpasswordVisible ? 'fa-eye-slash' : 'fa-eye'}`}></i>
                       </a>
                     </span>
                     {errors.new_password && (
@@ -206,7 +206,7 @@ const InputForm: React.FC<InputFormProps> = ({ records, editid }) => {
                         className="password-show"
                         onClick={() => togglePasswordVisibility('confirm')}
                       >
-                        <i className={`fa-duotone ${confirmpasswordVisible ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                        <i className={`fa-regular ${confirmpasswordVisible ? 'fa-eye-slash' : 'fa-eye'}`}></i>
                       </a>
                     </span>
                     {errors.confirm_password && (
@@ -216,20 +216,15 @@ const InputForm: React.FC<InputFormProps> = ({ records, editid }) => {
                 </div>
 
               </div>
-              <div className="col-md-12 pt-3">
-                <div className="clearfix">&nbsp;</div>
-              </div>
             </div>
-          </div>
-        </div>
-        <div className="row">
-          <div className="col-lg-4 offset-lg-4 d-flex justify-content-center">
-            <button type="submit" className="btn btn-primary me-2">
-              Change Password
-            </button>
-            <button type="button" className="btn btn-danger" onClick={handleReset}>
-              Reset
-            </button>
+            <div className="custom-btn-box">
+              <button type="submit" className="btn btn-primary">
+                Change Password
+              </button>
+              <button type="button" className="btn btn-danger" onClick={handleReset}>
+                Reset
+              </button>
+            </div>
           </div>
         </div>
       </form >

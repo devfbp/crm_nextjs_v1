@@ -41,7 +41,7 @@ export default function UploadXlsx() {
     formData.append("file", file);
 
     try {
-      const res = await fetch(`${API_URL}/lead-upload`, {
+      const res = await fetch(`${API_URL}lead-upload`, {
         method: "POST",
         body: formData,
       });
@@ -75,16 +75,16 @@ export default function UploadXlsx() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="row g-3">
+    <form onSubmit={handleSubmit} className="row g-2 align-items-center">
       {/* Label */}
-      <div className="col-4">
-        <label htmlFor="file" className="form-label">
+      <div className="col-6 col-lg-4">
+        <label htmlFor="file" className="form-label mb-0">
           Upload Excel File
         </label>
       </div>
 
       {/* Template download */}
-      <div className="col-4">
+      <div className="col-6 col-lg-4">
         <a
           href="/assets/example-lead-format.xlsx"
           className="btn btn-secondary btn-sm float-end"
@@ -95,10 +95,11 @@ export default function UploadXlsx() {
       </div>
 
       {/* File input */}
-      <div className="col-8">
+      <div className="col-12 col-lg-8">
         <input
           className="form-control"
           type="file"
+          id="file"
           name="file"
           accept=".xlsx"
           required
@@ -113,7 +114,7 @@ export default function UploadXlsx() {
           </Spinner>
         </div>
       ) : (
-        <div className="col-8">
+        <div className="col-12 col-lg-8">
           <button
             type="submit"
             className="btn btn-primary btn-sm float-end"

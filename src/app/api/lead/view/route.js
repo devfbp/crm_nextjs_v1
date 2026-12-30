@@ -1,5 +1,6 @@
 import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken } from "../../session";
+import { getCardWhere, getTeamUserIds, isDashboardCard } from "../dashboard-card";
 
 // Adds `history_count` (number of lead_status_entry_view rows) to each lead,
 // using one grouped query for the whole page. The leads table used to fire a
@@ -61,10 +62,8 @@ export async function POST(request) {
     let due_filter = body.due_filter;
     let assigned_to = body.assigned_to;
     let lead_status_id = body.lead_status_id;
-    let dd_callsDoneToday = body.dd_callsDoneToday;
-    let dd_totalLeadsToday = body.dd_totalLeadsToday;
-    let dd_svd = body.dd_svd;
-    let dd_closure = body.dd_closure;
+    let dashboard_card = body.dashboard_card || "";
+    let dashboard_board = body.dashboard_board;
     let search = body.search || "";
     let report = body.report || "";
     let lead_ids = body.lead_ids || "";
@@ -74,23 +73,15 @@ export async function POST(request) {
 
     // Admins (role_id <= 2) see all leads; other users only see leads assigned to them or their team members
     const isAdmin = token.role_id <= 2;
-    let allowedUserIds = null;
-    if (!isAdmin) {
-      const teamMembers = await prisma.user_team_member.findMany({
-        where: {
-          leader_id: token.user_id,
-          flag: 0
-        },
-        select: {
-          member_id: true
-        }
-      });
-      allowedUserIds = [token.user_id, ...teamMembers.map(member => member.member_id)];
-    }
+    const allowedUserIds = await getTeamUserIds(token);
     const userScope = isAdmin ? {} : { rm_user_id: { in: allowedUserIds } };
 
     if (assigned_to && !isAdmin && !allowedUserIds.includes(parseInt(assigned_to))) {
       return Response.json({ success: false, message: 'Forbidden' }, { status: 403 });
+    }
+
+    if (dashboard_card && !isDashboardCard(dashboard_card)) {
+      return Response.json({ success: false, message: 'Unknown dashboard card' }, { status: 400 });
     }
 
     if (id) {
@@ -137,8 +128,13 @@ export async function POST(request) {
       vwhere.AND.push({ flag: 0 });
       if (lead_status_id) {
         vwhere.AND.push({ status_id: parseInt(lead_status_id) });
-      } else {
+      } else if (!dashboard_card) {
         vwhere.AND.push({ status_id: { notIn: [6, 7] } });
+      }
+      // Opened from a dashboard card: list exactly the leads it counted. Any
+      // filter picked in the grid narrows that list further.
+      if (dashboard_card) {
+        vwhere.AND.push(await getCardWhere(token, dashboard_card, dashboard_board, allowedUserIds));
       }
       if (search) {
         vwhere.AND.push({
@@ -231,94 +227,6 @@ export async function POST(request) {
         };
       }
 
-      /** DATADASHBOARD QUERY********************** */
-      if (dd_callsDoneToday === "true") {
-        vwhere = { ...userScope };
-        // Today's calls done (to_status_id = 3)
-        let calls_where = {
-          created_at: { gte: todayStart, lt: todayEnd },
-          to_status_id: { not: 1 },
-          flag: 0
-        }
-        if (!isAdmin) {
-          calls_where.rm_user_id = { in: allowedUserIds };
-        }
-        const callsDoneTodays = await prisma.lead_status_entry.groupBy({
-          by: ['lead_id'],
-          where: calls_where,
-          _count: {
-            lead_id: true
-          }
-        });
-        const callsDoneToday = callsDoneTodays.map(item => item.lead_id);
-        vwhere.lead_id = { in: callsDoneToday };
-        // console.log(callsDoneTodays.length);
-      } if (dd_totalLeadsToday === "true") {
-        vwhere = { ...userScope };
-        let total_leads_where = {
-          created_at: { gte: todayStart, lt: todayEnd },
-          to_status_id: 1,
-          flag: 0
-        }
-        if (!isAdmin) {
-          total_leads_where.rm_user_id = { in: allowedUserIds };
-        }
-        const totalLeadsTodays = await prisma.lead_status_entry.groupBy({
-          by: ['lead_id'],
-          where: total_leads_where,
-          _count: {
-            lead_id: true
-          }
-        });
-
-        const totalLeadsToday = totalLeadsTodays.map(item => item.lead_id);
-        vwhere.lead_id = { in: totalLeadsToday };
-        // console.log(totalLeadsTodays.length);
-      } if (dd_svd === "true") {
-        vwhere = { ...userScope };
-        let total_svd_where = {
-          to_status_id: 5,
-          flag: 0
-        }
-        if (!isAdmin) {
-          total_svd_where.rm_user_id = { in: allowedUserIds };
-        }
-        const svds = await prisma.lead_status_entry.groupBy({
-          by: ['lead_id'],
-          where: total_svd_where,
-          _count: {
-            lead_id: true
-          }
-        });
-
-        const svdid = svds.map(item => item.lead_id);
-        vwhere.lead_id = { in: svdid };
-        // console.log(totalLeadsTodays.length);
-      } if (dd_closure === "true") {
-        vwhere = { ...userScope };
-        let total_closures_where = {
-          to_status_id: 7,
-          flag: 0
-        }
-        if (!isAdmin) {
-          total_closures_where.rm_user_id = { in: allowedUserIds };
-        }
-        const closures = await prisma.lead_status_entry.groupBy({
-          by: ['lead_id'],
-          where: total_closures_where,
-          _count: {
-            lead_id: true
-          }
-        });
-
-        const closuresid = closures.map(item => item.lead_id);
-        vwhere.lead_id = { in: closuresid };
-        // console.log(totalLeadsTodays.length);
-      } else if (lead_status_id) {
-        vwhere.status_id = parseInt(lead_status_id);
-      }
-      /** DATADASHBOARD END QUERY********************** */
-      
       // Page of rows (+ their history counts) and the total, in parallel
       const [dataItems, totalCount] = await Promise.all([
         prisma.leads_view.findMany({

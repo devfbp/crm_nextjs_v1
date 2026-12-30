@@ -73,7 +73,7 @@ export async function POST(request) {
 
       try {
         await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/send-email`,
+          `${process.env.NEXT_PUBLIC_API_URL}send-email`,
           {
             method: "POST",
             headers: {

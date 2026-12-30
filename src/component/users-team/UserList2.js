@@ -7,7 +7,7 @@ export default function List({ form, setForm }) {
   const loadOptions = async (inputValue) => {
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/user?limit=5&search=${encodeURIComponent(inputValue)}`
+        `${process.env.NEXT_PUBLIC_API_URL}user?limit=5&search=${encodeURIComponent(inputValue)}`
       );
 
       const data = await res.json();
@@ -38,7 +38,7 @@ export default function List({ form, setForm }) {
       const fetchrm_user = async () => {
         try {
           const res = await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/user-team?user_team_id=${form.slug}`
+            `${process.env.NEXT_PUBLIC_API_URL}user-team?user_team_id=${form.slug}`
           );
 
           const data = await res.json();

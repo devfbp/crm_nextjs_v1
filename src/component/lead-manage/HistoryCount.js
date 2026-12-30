@@ -16,7 +16,7 @@ const HistoryCount = (props) => {
     const fetchData = async () => {
       const response = await fetch(
         process.env.NEXT_PUBLIC_API_URL +
-          "/lead-status-entry?history_count=1&lead_id=" +
+          "lead-status-entry?history_count=1&lead_id=" +
           props.lead_id
       );
       const result = await response.json();

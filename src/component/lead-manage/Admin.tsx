@@ -20,6 +20,7 @@ import Loader from "../Loader";
 import { showDateNa } from "../utils/common-client";
 import ProjectList from "./ProjectList2";
 import DatePicker from "react-datepicker";
+import { clearSavedLeadFilters, DASHBOARD_CARDS } from "../utils/lead-filters";
 
 // Wait this long after the last keystroke before searching on the server.
 const SEARCH_DEBOUNCE_MS = 400;
@@ -53,6 +54,7 @@ const LeadRow = React.memo(function LeadRow({ data, isAdmin, onEdit, onSelect, o
       }
 
       <td title={data.customer_name}
+        className="cell-title"
         onClick={onEdit}
         data-lead-id={data.lead_id}
       >
@@ -116,8 +118,8 @@ const LeadRow = React.memo(function LeadRow({ data, isAdmin, onEdit, onSelect, o
         onClick={onEdit}
         data-lead-id={data.lead_id}
         className={`text-${data.status_color ? data.status_color : 'secondary'}`}>
-        {data.status}
-        <div className="text-white">{showDateNa(data.schedule_date)}</div>
+        <span className="status-pill">{data.status}</span>
+        <div className="lead-date">{showDateNa(data.schedule_date)}</div>
       </td>
       <td
         onClick={onEdit}
@@ -139,7 +141,7 @@ const LeadRow = React.memo(function LeadRow({ data, isAdmin, onEdit, onSelect, o
         )}
       </td>
       <td>
-        <div className="text-white">
+        <div className="lead-date">
           {data.created_at
             ? showDateNa(data.created_at)
             : ""}
@@ -292,29 +294,21 @@ const LeadsTable = (props: any) => {
       }
       saveFilter("lead_status_id", hasLeadStatus ? filters.lead_status_id : "");
 
-      if (localStorage.getItem("dd_callsDoneToday") === "true") {
-        body.dd_callsDoneToday = true;
-      }
-
-      if (localStorage.getItem("dd_totalLeadsToday") === "true") {
-        body.dd_totalLeadsToday = true;
-      }
-
-      if (localStorage.getItem("dd_svd") === "true") {
-        body.dd_svd = true;
-      }
-
-      if (localStorage.getItem("dd_closure") === "true") {
-        body.dd_closure = true;
-      }
-
-      if (localStorage.getItem("report_view") === "1") {
+      if (props.card) {
+        body.dashboard_card = props.card;
+        body.dashboard_board = props.board;
+      } else if (localStorage.getItem("report_view") === "1") {
         const lead_ids = localStorage.getItem("report_lead_ids");
         if (lead_ids) {
           body.report = 1;
           body.lead_ids = lead_ids;
         }
       }
+
+      // Wait a moment before sending. In development React runs effects twice; sending and at once
+      // cancelling the first request made the server log "Response body object should not be disturbed".
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      if (controller.signal.aborted) return;
 
       const response = await fetch(url, {
         method: "POST",
@@ -389,7 +383,7 @@ const LeadsTable = (props: any) => {
       if (confirm("Are you sure you want to delete the selected leads?")) {
         try {
           const response = await fetch(
-            process.env.NEXT_PUBLIC_API_URL + "/lead/bulk-update",
+            process.env.NEXT_PUBLIC_API_URL + "lead/bulk-update",
             {
               method: "DELETE",
               headers: {
@@ -425,23 +419,11 @@ const LeadsTable = (props: any) => {
     setShowLeadHistory(true);
   }, []);
   const refreshfilters = () => {
-    localStorage.removeItem("lead_due_filter");
-    localStorage.removeItem("lead_assigned_to");
-    localStorage.removeItem("lead_status_id");
-    localStorage.removeItem("lead_search");
-    localStorage.removeItem("dd_callsDoneToday");
-    localStorage.removeItem("dd_totalLeadsToday");
-    localStorage.removeItem("dd_svd");
-    localStorage.removeItem("dd_closure");
-    localStorage.removeItem("lead_page");
+    clearSavedLeadFilters();
     localStorage.removeItem("lead_limit");
-    localStorage.removeItem("report_view");
-    localStorage.removeItem("report_lead_ids");
-    localStorage.removeItem("project_id");
-    localStorage.removeItem("from_date");
-    localStorage.removeItem("to_date");
     if (typeof window !== "undefined") {
-      window.location.reload();
+      // Also drops the dashboard card from the URL
+      window.location.href = window.location.pathname;
     }
   }
   useEffect(() => {
@@ -525,10 +507,12 @@ const LeadsTable = (props: any) => {
       <div className="col-12">
         <div className="card">
           {/* Filters */}
-          <><div>Last Refresh: {lastRefresh.toLocaleTimeString()}</div></>
-          <div className="card-body p-1">
-            <div className="row g-2 align-items-center mb-2">
-              <div className="col-md-2">
+          {props.card &&
+            <div className="filter-note">Showing: {DASHBOARD_CARDS[props.card]} ({props.board === "1" ? "Team Board" : "My Board"})</div>
+          }
+          <div className="card-body">
+            <div className="filter-bar">
+              <div className="filter-search">
                 <input
                   type="text"
                   value={searchTerm}
@@ -549,7 +533,7 @@ const LeadsTable = (props: any) => {
                 />
               </div>
 
-              <div className="col-md-2">
+              <div>
                 <select
                   className="form-select"
                   value={filters.dueDate}
@@ -565,7 +549,7 @@ const LeadsTable = (props: any) => {
                 </select>
               </div>
 
-              <div className="col-md-2">
+              <div>
                 <select
                   id="lead_status_id"
                   name="lead_status_id"
@@ -584,7 +568,7 @@ const LeadsTable = (props: any) => {
                   />
                 </select>
               </div>
-              <div className="col-md-2">
+              <div>
                 <UserList form={form} setForm={setForm} doptionion="All Users"  />
                 <input type="hidden"
                   onChange={(e) => {
@@ -596,17 +580,14 @@ const LeadsTable = (props: any) => {
                   value={form.rm_user_id} />
               </div>
 
-              <div className="col-md-2">
+              <div>
                 <ProjectList form={form} setForm={setForm} />
                 <input type="hidden"
                   id="project_id"
                   name="project_id"
                   value={form.project_id} />
               </div>
-              <div className="col-md-2 ms-auto">
-                <button className="btn btn-sm btn-secondary" onClick={refreshfilters}>Reset</button>
-              </div>
-              <div className="col-md-2">
+              <div>
                 <div className="input-group-with-icon">
                   <DatePicker
                     selected={form.from_date ? new Date(form.from_date) : null}
@@ -625,7 +606,7 @@ const LeadsTable = (props: any) => {
                   />
                 </div>
               </div>
-              <div className="col-md-2">
+              <div>
                 <div className="input-group-with-icon">
                   <DatePicker
                     selected={form.to_date ? new Date(form.to_date) : null}
@@ -644,42 +625,7 @@ const LeadsTable = (props: any) => {
                   />
                 </div>
               </div>
-              {isAdmin &&
-                <div className="col-md-2">
-                  <select
-                    id="lead_status_id"
-                    name="lead_status_id"
-                    className="form-select border-white"
-                    value={form.lead_status_id}
-                    onChange={(e) => handleBulkUpdate(Number(e.target.value))}
-                  >
-                    <option value="">--Bulk Action--</option>
-                    <option value="1">Bulk Update</option>
-                    <option value="2">Bulk Delete</option>
-                  </select>
-                </div>
-              }
-              <div className="col-md-1 ms-auto">
-                <select
-                  className="form-select"
-                  value={dataPerPage}
-                  onChange={(e) => {
-                    const limit = Number(e.target.value);
-
-                    setDataPerPage(limit);
-                    setCurrentPage(1);
-
-                    fetchData(filters, 1, limit);
-                  }}
-                >
-                  {pageSizeOptions.map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
+              <button className="btn btn-sm btn-secondary" onClick={refreshfilters}>Reset</button>
             </div>
           </div>
 
@@ -694,7 +640,40 @@ const LeadsTable = (props: any) => {
             dataList={filteredData}
             totalRecords={totalRecords}
             dataPerPage={dataPerPage}
-          />
+          >
+            {isAdmin &&
+              <select
+                className="form-select"
+                aria-label="Bulk action"
+                value=""
+                onChange={(e) => handleBulkUpdate(Number(e.target.value))}
+              >
+                <option value="">Bulk Action</option>
+                <option value="1">Bulk Update</option>
+                <option value="2">Bulk Delete</option>
+              </select>
+            }
+            <select
+              className="form-select"
+              aria-label="Leads per page"
+              value={dataPerPage}
+              onChange={(e) => {
+                const limit = Number(e.target.value);
+
+                setDataPerPage(limit);
+                setCurrentPage(1);
+
+                fetchData(filters, 1, limit);
+              }}
+            >
+              {pageSizeOptions.map((size) => (
+                <option key={size} value={size}>
+                  {size} / page
+                </option>
+              ))}
+            </select>
+            <span className="last-refresh">Last Refresh: {lastRefresh.toLocaleTimeString()}</span>
+          </PaginationSection>
           <div id="leadsDiv">
             <div className="table-wrapper">
               <table id="leadsTable" className="table table-hover table-striped">
@@ -705,24 +684,24 @@ const LeadsTable = (props: any) => {
                         <input type="checkbox" onChange={(e) => handleSelectAll(e.target.checked)} checked={dataList.every((row) => row.selected)} />
                       </th>
                     }
-                    <th style={{ width: "250px" }} onClick={() => sortColumn("customer_name")}>Lead Name</th>
-                    <th style={{ width: "100px" }} onClick={() => sortColumn("mobile_no")}>Contact</th>
-                    <th style={{ width: "250px" }} onClick={() => sortColumn("project_name")}>Project</th>
-                    <th style={{ width: "120px" }}>Actions</th>
-                    <th style={{ width: "150px" }} onClick={() => sortColumn("status")}>Status<div>& Schedule Date</div></th>
-                    <th style={{ width: "120px" }} onClick={() => sortColumn("assigned_to")}>Assigned To </th>
-                    <th style={{ width: "120px" }} onClick={() => sortColumn("created_at")}>Created At </th>
+                    <th onClick={() => sortColumn("customer_name")}>Lead Name</th>
+                    <th onClick={() => sortColumn("mobile_no")}>Contact</th>
+                    <th onClick={() => sortColumn("project_name")}>Project</th>
+                    <th>Actions</th>
+                    <th onClick={() => sortColumn("status")}>Status & Schedule Date</th>
+                    <th onClick={() => sortColumn("assigned_to")}>Assigned To </th>
+                    <th onClick={() => sortColumn("created_at")}>Created At </th>
 
                     {isAdmin &&
-                      <th style={{ width: "150px" }} onClick={() => sortColumn("sub_source_name")}>Source</th>
+                      <th onClick={() => sortColumn("sub_source_name")}>Source</th>
                     }
 
                   </tr>
                 </thead>
                 <tbody>
-                  {loading && <tr><td colSpan={8} className="text-center"><Loader /></td></tr>}
-                  {error && <tr><td colSpan={8}><Alert variant="danger">{error}</Alert></td></tr>}
-                  {!loading && dataList.length === 0 && <tr><td colSpan={8} className="text-center">No records found</td></tr>}
+                  {loading && <tr><td colSpan={isAdmin ? 9 : 7} className="text-center"><Loader /></td></tr>}
+                  {error && <tr><td colSpan={isAdmin ? 9 : 7}><Alert variant="danger">{error}</Alert></td></tr>}
+                  {!loading && dataList.length === 0 && <tr><td colSpan={isAdmin ? 9 : 7} className="text-center">No records found</td></tr>}
                   {!loading && dataList.map((data) => (
                     <LeadRow
                       key={data.lead_id}

@@ -33,13 +33,7 @@ export default function DeadLeadsReportClient() {
     <>
       <div className="col-12">
         <h2
-          className="mb-3"
-          style={{
-            color: "#fff",
-            fontSize: "1rem", textAlign: "center",
-            textDecoration: "underline"
-          }}
-        >Total Dead Leads Report</h2>
+          className="report-title">Total Dead Leads Report</h2>
         <div className="card">
           {/* Filters */}
           <div className="card-body p-3">
@@ -97,11 +91,11 @@ export default function DeadLeadsReportClient() {
         </div>
       </div >
       <div className="col-12">
-        <div className="row">
-          <div className="col-6">
+        <div className="row g-3">
+          <div className="col-12 col-md-4">
             <DeadLeadsReportComponent filters={filters} />
           </div>
-          <div className="col-6">
+          <div className="col-12 col-md-8">
             <RmDeadLeads filters={filters} />
           </div>
         </div>

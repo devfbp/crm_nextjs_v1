@@ -1,11 +1,18 @@
-.menu-access {
+body[class] .menu-access {
     .row {
-        border-bottom: 1px solid #91a0ff77;
-        padding: 8px 0;
+        --bs-gutter-y: 0;
+        align-items: center;
+        margin: 0 !important;
+        padding: 5px 0;
+        border-bottom: 1px solid var(--app-border);
+    }
+    .italic {
+        font-style: normal;
     }
     input[type="checkbox"] {
-        width: 18px;
-        height: 18px;
-        border: 1px solid #ccc !important;
+        width: 15px;
+        height: 15px;
+        margin: 0;
+        vertical-align: middle;
     }
 }

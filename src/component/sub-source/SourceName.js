@@ -1,24 +1,8 @@
-import React from 'react'
-import { useState, useEffect } from 'react'
+import { useCachedJson } from '@/component/utils/api-cache'
 
-export default function StateList(props) {
-    const [data, setData] = useState([]);
-    useEffect(() => {
-        const fetchData = async () => {
-            const response = await fetch(process.env.NEXT_PUBLIC_API_URL + '/source?source_id=' + props.source_id);
-            const result = await response.json();
-            setData(result);
-        };
-        fetchData();
-    }, []);
-    //console.log(data);
-    return data.length > 0 ? (
-        <React.Fragment>            
-              {data[0].source_name}
-        </React.Fragment>
-    ) : (
-        <React.Fragment>
-            Loading...
-        </React.Fragment>
-    )
+// Finds the name in the full list, so a page with many rows makes one request, not one per name
+export default function SourceName({ source_id }) {
+    const list = useCachedJson('source', null);
+    if (!list) return <>Loading...</>;
+    return <>{list.find((item) => item.source_id === source_id)?.source_name ?? '–'}</>;
 }

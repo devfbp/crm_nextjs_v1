@@ -22,7 +22,7 @@ export default function SvdReport(props) {
     setLoading(true);
     setError(null);
     try {
-      let url = `${process.env.NEXT_PUBLIC_API_URL}/reports/svd-lead-report?`;
+      let url = `${process.env.NEXT_PUBLIC_API_URL}reports/svd-lead-report?`;
       if (filters.from_date && filters.to_date) {
         url += `&from_date=${filters.from_date}`;
       }
@@ -40,7 +40,6 @@ export default function SvdReport(props) {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${process.env.NEXT_PUBLIC_BEARER_TOKEN || ""}`,
           },
         }
       );
@@ -63,30 +62,15 @@ export default function SvdReport(props) {
   }, [filters]);
   return (
     <>
-      {/* Table */}
-      <div id="leadsDiv">
-        <div className="table-wrapper">
-          <table id="leadsTable" className="table table-hover table-striped">
-            <thead>
-              <tr>
-                <th>
-                  <div className="text-center">
-                    Total SVD Leads
-                  </div>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <div className="text-center">
-                    {dataList.deadLeadsCount}
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <div className="stat-strip">
+        {[
+          { label: "Total SVD Leads", count: dataList.deadLeadsCount },
+        ].map(({ label, count }) => (
+          <div key={label}>
+            <div className="stat-label">{label}</div>
+            <div className="stat-value">{count?.toLocaleString("en-US") ?? "–"}</div>
+          </div>
+        ))}
       </div>
       {/* Pagination */}
       {/* <PaginationSection

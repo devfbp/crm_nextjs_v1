@@ -34,7 +34,7 @@ const Reminder = ({ setReminderRecords }) => {
   const fetchData = useCallback(async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/lead/lead-reminder`
+        `${process.env.NEXT_PUBLIC_API_URL}lead/lead-reminder`
       );
 
       const result = await response.json();

@@ -27,7 +27,7 @@ const UserHeader = (props: any) => {
         <h2>{title}</h2>
         <div className="btn-box d-flex gap-2">
           {/* {hasAccess &&
-            <Link href={urllink} className="btn btn-sm btn-primary">
+            <Link href={urllink} className={`btn btn-sm ${props?.action === 1 ? "btn-primary" : "btn-secondary"}`}>
               {props?.action === 1 ? "Add New" : "View All"}
             </Link>
           } */}

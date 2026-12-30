@@ -229,10 +229,10 @@ const SweetAlertSection = () => {
           },
           background:
             currentTheme === "light"
-              ? "#ffffff url(assets/images/chat-bg-black.png)"
+              ? "#ffffff url(/assets/images/chat-bg-black.png)"
               : currentTheme === "dark"
-              ? "#242526 url(assets/images/chat-bg.png)"
-              : "#112143 url(assets/images/chat-bg.png)",
+              ? "#242526 url(/assets/images/chat-bg.png)"
+              : "#112143 url(/assets/images/chat-bg.png)",
         });
         break;
       case "ajaxAlert":

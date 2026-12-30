@@ -7,7 +7,7 @@ export default function List({ form, setForm }) {
   const loadOptions = async (inputValue) => {
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/project?limit=5&search=${encodeURIComponent(inputValue)}`
+        `${process.env.NEXT_PUBLIC_API_URL}project?limit=5&search=${encodeURIComponent(inputValue)}`
       );
 
       const data = await res.json();
@@ -47,7 +47,7 @@ export default function List({ form, setForm }) {
       try {
         // `id` returns the project even if it is flagged/inactive
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/project?id=${form.project_id}`
+          `${process.env.NEXT_PUBLIC_API_URL}project?id=${form.project_id}`
         );
 
         const data = await res.json();

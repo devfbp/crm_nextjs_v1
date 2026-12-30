@@ -12,7 +12,7 @@ export default function Home() {
       <div className="panel under-construction-panel">
         <div className="panel-body h-100 d-flex flex-column align-items-center justify-content-center">
           <div className="part-img">
-            <img src="assets/images/under-construction.png" alt="coming-soon" />
+            <img src="/assets/images/under-construction.png" alt="coming-soon" />
           </div>
           <div className="part-txt">
             <h2>Under Construction</h2>

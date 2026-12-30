@@ -72,7 +72,7 @@ const SettingSection = () => {
             <div className="file-manager-user">
               <div className="avatar">
                 <img
-                  src="assets/images/admin.png"
+                  src="/assets/images/admin.png"
                   className="border border-2 border-primary"
                   alt="Image"
                 />
@@ -194,7 +194,7 @@ const SettingSection = () => {
             <div className="panel mt-3">
               <div className="panel-body notification-body">
                 <div className="avatar">
-                  <img src="assets/images/avatar.png" alt="image" />
+                  <img src="/assets/images/avatar.png" alt="image" />
                 </div>
                 <div className="notification-txt">
                   <span className="notification-icon text-primary">
@@ -205,7 +205,7 @@ const SettingSection = () => {
               </div>
               <div className="panel-body notification-body">
                 <div className="avatar">
-                  <img src="assets/images/avatar-2.png" alt="image" />
+                  <img src="/assets/images/avatar-2.png" alt="image" />
                 </div>
                 <div className="notification-txt">
                   <span className="notification-icon text-success">
@@ -216,7 +216,7 @@ const SettingSection = () => {
               </div>
               <div className="panel-body notification-body">
                 <div className="avatar">
-                  <img src="assets/images/avatar-3.png" alt="image" />
+                  <img src="/assets/images/avatar-3.png" alt="image" />
                 </div>
                 <div className="notification-txt">
                   <span className="notification-icon">
@@ -227,7 +227,7 @@ const SettingSection = () => {
               </div>
               <div className="panel-body notification-body">
                 <div className="avatar">
-                  <img src="assets/images/avatar-4.png" alt="image" />
+                  <img src="/assets/images/avatar-4.png" alt="image" />
                 </div>
                 <div className="notification-txt">
                   <span className="notification-icon text-primary">
@@ -238,7 +238,7 @@ const SettingSection = () => {
               </div>
               <div className="panel-body notification-body">
                 <div className="avatar">
-                  <img src="assets/images/avatar-5.png" alt="image" />
+                  <img src="/assets/images/avatar-5.png" alt="image" />
                 </div>
                 <div className="notification-txt">
                   <span className="notification-icon text-success">
@@ -250,7 +250,7 @@ const SettingSection = () => {
               </div>
               <div className="panel-body notification-body">
                 <div className="avatar">
-                  <img src="assets/images/avatar-6.png" alt="image" />
+                  <img src="/assets/images/avatar-6.png" alt="image" />
                 </div>
                 <div className="notification-txt">
                   <span className="notification-icon">

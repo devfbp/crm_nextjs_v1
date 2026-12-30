@@ -1,4 +1,6 @@
 "use client";
+import { THEME_COOKIE, type Theme } from "@/lib/theme";
+import { usePathname } from "next/navigation";
 import React, {
   MutableRefObject,
   createContext,
@@ -100,56 +102,37 @@ interface DigiContextData {
   fileManagerRef: MutableRefObject<HTMLDivElement | null>;
 }
 
+// Pages with wide tables open with the sidebar collapsed
+export const SMALL_NAV_PAGES = ["/leads", "/leads/"];
+
 const DigiContext = createContext<DigiContextData | undefined>(undefined);
 
 interface DigiProviderProps {
   children: React.ReactNode;
+  initialTheme: Theme;
 }
 
-export const DigiProvider = ({ children }: DigiProviderProps) => {
+export const DigiProvider = ({ children, initialTheme }: DigiProviderProps) => {
   // All the Context or Functions of FBPcrm
 
   //   Theme Selection
-  const defaultTheme = process.env.NEXT_PUBLIC_DEFAULT_THEME || "light";
-  const blueTheme = "blue";
-  const darkTheme = "dark";
-
-  const [currentTheme, setCurrentTheme] = useState(defaultTheme);
+  const [currentTheme, setCurrentTheme] = useState<Theme>(initialTheme);
 
   const toggleTheme = (newTheme: string) => {
-    setCurrentTheme(newTheme);
+    const theme: Theme = newTheme === "dark" ? "dark" : "light";
+    const root = document.documentElement;
+    // Fade the colours, but only while switching: a permanent transition on
+    // every element would slow down scrolling and hovering in large tables.
+    root.classList.add("theme-switching");
+    window.setTimeout(() => root.classList.remove("theme-switching"), 300);
+    root.setAttribute("data-bs-theme", theme);
+    document.body.classList.remove("light-theme", "dark-theme");
+    document.body.classList.add(`${theme}-theme`);
+    document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=31536000; samesite=lax`;
+    setCurrentTheme(theme);
   };
-  const themeQuickToggle = () => {
-    setCurrentTheme((currentTheme) =>
-      currentTheme === darkTheme ? defaultTheme : darkTheme
-    );
-  };
-
-  useEffect(() => {
-    switch (currentTheme) {
-      case "light":
-        // Check if light-theme is present, add if not
-        if (!document.body.classList.contains("light-theme")) {
-          document.body.classList.add("light-theme");
-          document.body.classList.remove("dark-theme");
-        }
-        break;
-      case "blue":
-        // Remove light-theme and dark-theme if they exist
-        document.body.classList.remove("light-theme", "dark-theme");
-        // Add blue-theme class
-        document.body.classList.add("blue-theme");
-        break;
-      case "dark":
-        // Remove light-theme if it exists, replace with dark-theme
-        document.body.classList.remove("light-theme");
-        document.body.classList.add("dark-theme");
-        break;
-      default:
-        console.warn(`Unrecognized theme: ${currentTheme}`);
-      // Add default theme logic here, if needed
-    }
-  }, [currentTheme]);
+  const themeQuickToggle = () =>
+    toggleTheme(currentTheme === "dark" ? "light" : "dark");
 
   const sidebarRef = useRef<HTMLDivElement | null>(null);
   const rootLayoutRef = useRef<HTMLDivElement | null>(null);
@@ -159,7 +142,8 @@ export const DigiProvider = ({ children }: DigiProviderProps) => {
   const smallNav = "small-nav";
   const hoverNav = "hover-nav";
 
-  const [currentNav, setCurrentNav] = useState(defaultNav);
+  const startsCollapsed = SMALL_NAV_PAGES.includes(usePathname());
+  const [currentNav, setCurrentNav] = useState(startsCollapsed ? smallNav : defaultNav);
 
   const toggleNav = (newNav: string) => {
     setCurrentNav(newNav);
@@ -172,7 +156,8 @@ export const DigiProvider = ({ children }: DigiProviderProps) => {
     if (
       sidebarRef.current &&
       !sidebarRef.current.contains(event.target as Node) &&
-      !(event.target as HTMLElement).classList.contains("sidebar-toggle")
+      // The menu button opens and closes the menu itself
+      !(event.target as HTMLElement).closest(".sidebar-toggle, .nav-close-btn")
     ) {
       sidebarRef.current?.classList.remove("sidebar-mini");
       document.removeEventListener("click", clickOutsideHandler);
@@ -316,7 +301,12 @@ export const DigiProvider = ({ children }: DigiProviderProps) => {
     setOpenSubMenu((prevState) => (prevState === sub ? "" : sub));
   };
 
+  const appliedLayout = useRef(defaultLayout);
   useEffect(() => {
+    // Nothing to undo until the layout really changes; running this on the first
+    // load would re-open a sidebar that starts collapsed.
+    if (appliedLayout.current === layout) return;
+    appliedLayout.current = layout;
     if (sidebarRef) {
       // Remove classes added by previous layouts
       sidebarRef.current?.classList.remove(

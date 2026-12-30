@@ -1,24 +1,8 @@
-import React from 'react'
-import { useState, useEffect } from 'react'
+import { useCachedJson } from '@/component/utils/api-cache'
 
-export default function StateList(props) {
-    const [data, setData] = useState([]);
-    useEffect(() => {
-        const fetchData = async () => {
-            const response = await fetch(process.env.NEXT_PUBLIC_API_URL + '/city?city_id=' + props.city_id);
-            const result = await response.json();
-            setData(result);
-        };
-        fetchData();
-    }, []);
-    //console.log(data);
-    return data.length > 0 ? (
-        <React.Fragment>            
-              {data[0].city_name}
-        </React.Fragment>
-    ) : (
-        <React.Fragment>
-            Loading...
-        </React.Fragment>
-    )
+// Finds the name in the full list, so a page with many rows makes one request, not one per name
+export default function CityName({ city_id }) {
+    const list = useCachedJson('city', null);
+    if (!list) return <>Loading...</>;
+    return <>{list.find((item) => item.city_id === city_id)?.city_name ?? '–'}</>;
 }

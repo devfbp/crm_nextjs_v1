@@ -36,14 +36,14 @@ const LeadsHeader = (props: any) => {
             <Link href="/leads/new" className="btn btn-sm btn-primary">
               Add New
             </Link>
-            <Link href="/leads/bulk-upload" className="btn btn-sm btn-primary">
+            <Link href="/leads/bulk-upload" className="btn btn-sm btn-secondary">
               Bulk Upload
             </Link>
           </>
         }
         {hasAccess && props?.type === 2 &&
           <>
-            <Link href={urllink} className="btn btn-sm btn-primary">
+            <Link href={urllink} className="btn btn-sm btn-secondary">
               View All
             </Link>
           </>

@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import HeaderSection from "../header/HeaderSection";
 import ProfileRightSidebar from "../sidebar/right-sidebar/ProfileRightSidebar";
 import MainSidebar from "../sidebar/MainSidebar";
-import { useDigiContext } from "@/context/DigiContext";
+import CopyGuard from "./CopyGuard";
+import { SMALL_NAV_PAGES, useDigiContext } from "@/context/DigiContext";
 import { usePathname, useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 
@@ -23,22 +24,29 @@ const Layout = ({ children, session }: Props) => {
     rtlDirection,
     mainBackgroundImg,
     rootLayoutRef,
+    sidebarRef,
+    headerSidebarShow,
   } = useDigiContext();
 
+  // Only for the first paint; after that DigiContext adds and removes the classes
+  const [startsCollapsed] = useState(SMALL_NAV_PAGES.includes(pathname));
+
   useEffect(() => {
+    // These two are for people who cannot log in
+    if (["/forgot-password", "/update-password"].includes(pathname)) return;
     if (!session?.user_id || !session?.role_id) {
       router.push("/login");
     }
-  }, [session, router]);
-
-  const smallnav = ["/leads","/leads/"];
+  }, [session, router, pathname]);
 
   useEffect(() => {
-    if (smallnav.includes(pathname)) {
+    if (SMALL_NAV_PAGES.includes(pathname)) {
       toggleNav("small-nav");
     } else {
       toggleNav("default-nav");
     }
+    // On phones and tablets the menu is a drawer: close it once a page is chosen
+    sidebarRef.current?.classList.remove("sidebar-mini");
   }, [pathname]);
 
   // Written during render (not in an effect) so that child components which
@@ -89,9 +97,9 @@ const Layout = ({ children, session }: Props) => {
     <>
       {session?.user_id && session?.role_id && (
         <div
-          className="body-padding body-p-top"
+          className={`body-padding body-p-top ${startsCollapsed ? "expanded" : ""}`}
           style={{
-            backgroundImage: `url(${mainBackgroundImg})`,
+            backgroundImage: mainBackgroundImg ? `url(${mainBackgroundImg})` : undefined,
             backgroundRepeat: "no-repeat",
             backgroundSize: "cover",
           }}
@@ -99,10 +107,11 @@ const Layout = ({ children, session }: Props) => {
           id="RootLayout"
           ref={rootLayoutRef}
         >
-          <HeaderSection />
-          <ProfileRightSidebar />
-          <MainSidebar />
-          {children}
+          <CopyGuard roleId={session.role_id} />
+          <HeaderSection startsCollapsed={startsCollapsed} />
+          {headerSidebarShow && <ProfileRightSidebar />}
+          <MainSidebar startsCollapsed={startsCollapsed} />
+          <div key={pathname} className="page-enter">{children}</div>
         </div>
       )}
     </>

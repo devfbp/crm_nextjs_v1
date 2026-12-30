@@ -284,7 +284,7 @@ const sendLeadsEmail = async (to_email, leads) => {
       : `${leads.length} Leads Assigned`;
 
   try {
-    const mail_response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/send-email`, {
+    const mail_response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}send-email`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

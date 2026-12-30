@@ -1,90 +1,28 @@
+// Shared by the leads list, the users list and the report tables. Colours and sizes: app/theme.css
 #leadsDiv {
-  border-radius: 10px;
-  padding: 5px;
-  background-color: #1a1a2e;
   max-width: 100%;
+  overflow: hidden;
+  border-top: 1px solid var(--app-border);
+  border-radius: 0 0 calc(var(--app-radius) - 1px) calc(var(--app-radius) - 1px);
 }
 
-.table-wrapper {
-  max-height: 400px; // scroll height
-  overflow-y: auto;
-  overflow-x: auto;
+// A table that fills its card from the top
+.card > #leadsDiv:first-child {
+  border-top: 0;
+  border-radius: calc(var(--app-radius) - 1px);
 }
 
 #leadsTable {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  border-radius: 10px;
-  border: 1px solid rgb(139, 159, 237);
 
   thead th {
-    position: sticky;
-    top: 0;
-    background-color: rgb(7, 38, 151);
-    color: #fff;
-    font-weight: 600;
-    font-size: 14px !important;
-    padding: 10px;
-    text-align: left;
     cursor: pointer;
-  }
-
-  tbody td {
-    border-bottom: 1px solid rgb(139, 159, 237);
-    font-size: 14px !important;
-    color: #f0f0f0;
-    padding: 5px;
-  }
-
-  tbody tr:nth-child(even) {
-    background-color: rgba(255, 255, 255, 0.05);
   }
 
   tbody tr:hover {
-    background-color: rgba(7, 38, 151, 0.3);
+    background-color: var(--app-hover);
     cursor: pointer;
-    transition: background-color 0.3s ease;
   }
-
-  .btn-box {
-    gap: 7px !important;
-    display: flex !important;
-  }
-}
-
-/* Badges */
-.badge {
-  font-size: 16px !important;
-}
-
-/* Row padding override */
-.main-content .digi-dataTable tr td {
-  padding: 3px !important;
-}
-/* Scrollbar for WebKit browsers (Chrome, Edge, Safari) */
-.table-wrapper::-webkit-scrollbar {
-  width: 10px;  /* vertical scrollbar width */
-  height: 10px; /* horizontal scrollbar height */
-}
-
-.table-wrapper::-webkit-scrollbar-track {
-  background: #1a1a2e;  /* track color */
-  border-radius: 10px;
-}
-
-.table-wrapper::-webkit-scrollbar-thumb {
-  background-color: #4b4b7d; /* thumb color */
-  border-radius: 10px;
-  border: 2px solid #1a1a2e; /* space around thumb */
-}
-
-.table-wrapper::-webkit-scrollbar-thumb:hover {
-  background-color: #6c6ccf; /* hover color */
-}
-
-/* Firefox scrollbar */
-.table-wrapper {
-  scrollbar-width: thin;
-  scrollbar-color: #4b4b7d #1a1a2e;
 }

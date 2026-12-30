@@ -1,5 +1,6 @@
 import prisma from '../../../../lib/prisma';
 import { getSessionFromToken, requireLogin } from "../session";
+import { canAccessLeads, getAllowedUserIds } from "../lead-access";
 
 export async function GET(request) {
   const denied = requireLogin();
@@ -23,7 +24,9 @@ export async function GET(request) {
     }
     // A per-lead request without a lead_id used to fall through to the
     // "return every row" query at the bottom (the whole history table).
-    if (!lead_id && (history_count == 1 || lead_view == 1 || lead_view == 2)) {
+    // The history of a lead that is not theirs looks empty, as it does without a lead_id.
+    const visible = Boolean(lead_id) && (await canAccessLeads([lead_id]));
+    if (!visible && (history_count == 1 || lead_view == 1 || lead_view == 2)) {
       if (history_count == 1) return Response.json({ history_count: 0 });
       return Response.json(lead_view == 1 ? [] : null);
     }
@@ -53,6 +56,8 @@ export async function GET(request) {
       });
       return Response.json(dataItems);
     }
+    const allowedUserIds = await getAllowedUserIds();
+    if (allowedUserIds) where.rm_user_id = { in: allowedUserIds };
     let dataItems = await prisma.lead_status_entry.findMany({
       where: where
     });

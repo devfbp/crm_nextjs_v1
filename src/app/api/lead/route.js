@@ -1,6 +1,7 @@
 import { email } from 'zod';
 import prisma from '../../../../lib/prisma';
 import { getSessionFromToken, requireLogin, internalHeaders } from "../session";
+import { denyLeads, denyOtherUser, getAllowedUserIds } from "../lead-access";
 
 /*
 INSERT INTO `lead_file` (`lead_file_id`, `lead_file_name`, `file_path`, `created_at`, `created_by`, `modified_at`, `modified_by`, `company_id`, `flag`) VALUES (NULL, 'Manual', '/', NULL, NULL, NULL, NULL, '0', '0');
@@ -32,20 +33,24 @@ export async function GET(request) {
     let dd_svd = searchParams.get('dd_svd');
     let dd_closure = searchParams.get('dd_closure');
     let search = searchParams.get('search') || "";
+    const notYours = await denyOtherUser(assigned_to);
+    if (notYours) return notYours;
+    const allowedUserIds = await getAllowedUserIds();
+    const userScope = allowedUserIds ? { rm_user_id: { in: allowedUserIds } } : {};
     if (id) {
       // Lead edit page: both lookups in parallel
       const [dataItem, dataItems2] = await Promise.all([
         prisma.lead.findMany({
-          where: { lead_id: id },
+          where: { lead_id: id, ...userScope },
           orderBy: { modified_at: 'asc' }
         }),
         prisma.leads_view.findMany({
-          where: { lead_id: id },
+          where: { lead_id: id, ...userScope },
           orderBy: { modified_at: 'asc' }
         }),
       ]);
       let finalData = dataItem;
-      if (dataItems2 && dataItems2.length > 0) {
+      if (finalData[0] && dataItems2.length > 0) {
         finalData[0].view_data = dataItems2[0];
       }
       return Response.json(finalData);
@@ -209,21 +214,8 @@ export async function GET(request) {
         vwhere.status_id = parseInt(lead_status_id);
       }
       /** DATADASHBOARD END QUERY********************** */
-      if (token?.user_id && token?.role_id > 2 && !assigned_to) {
-        vwhere.rm_user_id = token.user_id;
-        const teamMembers = await prisma.user_team_member.findMany({
-          where: {
-            leader_id: token.user_id,
-            flag: 0
-          },
-          select: {
-            member_id: true
-          }
-        });
-        if (teamMembers && teamMembers.length > 0) {
-          const memberIds = teamMembers.map(member => member.member_id);
-          vwhere.rm_user_id = { in: [token.user_id, ...memberIds] };
-        }
+      if (allowedUserIds) {
+        vwhere.rm_user_id = assigned_to ? parseInt(assigned_to) : { in: allowedUserIds };
       }
       const [dataItems, totalCount] = await Promise.all([
         prisma.leads_view.findMany({
@@ -241,7 +233,8 @@ export async function GET(request) {
 
     const dataItems = await prisma.lead.findMany({
       where: {
-        flag: 0
+        flag: 0,
+        ...userScope
       },
       take: limit,
       orderBy: {
@@ -250,7 +243,8 @@ export async function GET(request) {
     });
     const totalCount = await prisma.lead.count({
       where: {
-        flag: 0
+        flag: 0,
+        ...userScope
       }
     });
     return Response.json({ data: dataItems, dashboard: dashboardQry, total: totalCount });
@@ -320,6 +314,21 @@ export async function POST(request) {
     }
     if (newlead) {
       //await sendEmailNotification(newlead);
+      // call whatsapp api to send message
+      var url  = process.env.NEXT_PUBLIC_API_URL + "whatsapp";
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...internalHeaders(),
+        },
+        body: JSON.stringify({
+          lead: newlead
+        })
+      })
+      .then(response => response.json())
+      .then(result => console.log("WhatsApp API response:", result))
+      .catch(error => console.log('Error calling WhatsApp API:', error));      
     }
     return Response.json({
       success: true,
@@ -339,6 +348,8 @@ export async function PUT(request) {
   try {
     const req = await request.json();
     const id = req.slug;
+    const hidden = await denyLeads([id]);
+    if (hidden) return hidden;
     /*const duplicateLead = await prisma.lead.findFirst({
       where: {
         mobile_no: req.mobile_no,
@@ -410,6 +421,20 @@ export async function PUT(request) {
     }
     if (updatedlead) {
       //await sendEmailNotification(updatedlead);
+      var url  = process.env.NEXT_PUBLIC_API_URL + "whatsapp";
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...internalHeaders(),
+        },
+        body: JSON.stringify({
+          lead: updatedlead
+        })
+      })
+      .then(response => response.json())
+      .then(result => console.log("WhatsApp API response:", result))
+      .catch(error => console.log('Error calling WhatsApp API:', error));
     }
     return Response.json({
       success: true,
@@ -430,6 +455,8 @@ export async function DELETE(request) {
     const { searchParams } = new URL(request.url);
     const id = parseInt(searchParams.get('id'));
     //console.log("Deleting lead with id:", id);
+    const hidden = await denyLeads([id]);
+    if (hidden) return hidden;
     const deletedlead = await prisma.lead.update({
       where: { lead_id: id },
       data: { flag: 1, modified_by: token?.user_id || null, modified_at: new Date() }
@@ -474,7 +501,7 @@ const sendEmailNotification = async (lead) => {
   </table>
   <p>Thank you for being part of our community!</p>`
   try {
-    const mail_response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/send-email`, {
+    const mail_response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}send-email`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

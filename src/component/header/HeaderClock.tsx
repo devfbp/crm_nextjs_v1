@@ -26,36 +26,9 @@ const HeaderClock = () => {
   });
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "flex-end",
-        lineHeight: 1.2,
-        marginRight: "4px",
-        userSelect: "none",
-      }}
-    >
-      <span
-        style={{
-          fontSize: "15px",
-          fontWeight: 700,
-          letterSpacing: "0.5px",
-          fontVariantNumeric: "tabular-nums",
-          // color: "var(--bs-body-color, #fff)",
-        }}
-      >
-        {time}
-      </span>
-      <span
-        style={{
-          fontSize: "12px",
-          opacity: 0.9,
-          // color: "var(--bs-body-color, #fff)",
-        }}
-      >
-        {date}
-      </span>
+    <div className="header-clock">
+      <span className="header-clock-date">{date}</span>
+      <span className="header-clock-time">{time}</span>
     </div>
   );
 };

@@ -19,7 +19,7 @@ export default function Home(props: Props) {
     // console.log("Edit Lead Slug:", props.params.slug);
     useEffect(() => {
         const fetchData = async () => {
-            const response = await fetch(process.env.NEXT_PUBLIC_API_URL + '/lead-status-entry?lead_view=1&lead_id=' + props.params.slug);
+            const response = await fetch(process.env.NEXT_PUBLIC_API_URL + 'lead-status-entry?lead_view=1&lead_id=' + props.params.slug);
             const result = await response.json();
             // console.log("Fetched Records:", result);
             setRecords(result);

@@ -1,29 +1,21 @@
 import React from "react";
 
-const Avatar = ({ name, size }) => {
-  const firstLetter = name ? name.charAt(0).toUpperCase() : "?";
-  let img_size = "140px";
-  let font_size = "48px";
-  let fontWeight = "bold";
-  if (size) {
-    img_size = "30px";
-    font_size = `calc(${60} / 2.5)`;
-    fontWeight = "normal";
-  }
+const Avatar = ({ name, size = "140" }) => {
+  const px = Number(size);
   const avatarStyle = {
-    width: img_size,
-    height: img_size,
+    width: px,
+    height: px,
     borderRadius: "50%",
-    backgroundColor: "#0d6efd",
+    backgroundColor: "var(--app-primary)",
     color: "#fff",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    fontSize: font_size,
-    fontWeight: "bold"
+    fontSize: Math.round(px * 0.43),
+    fontWeight: 600,
   };
 
-  return <div style={avatarStyle}>{firstLetter}</div>;
+  return <div style={avatarStyle}>{name ? name.charAt(0).toUpperCase() : "?"}</div>;
 };
 
 export default Avatar;

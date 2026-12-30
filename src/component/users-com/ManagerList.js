@@ -1,27 +1,18 @@
 import React from 'react'
-import { useState, useEffect } from 'react'
+import { useCachedJson } from '@/component/utils/api-cache'
 
 export default function List(props) {
-    const [data, setData] = useState([]);
-    useEffect(() => {
-        const fetchData = async () => {
-            let url = process.env.NEXT_PUBLIC_API_URL + 'user?cid=';
-            if (props?.cuserid) {
-                url += props?.cuserid;
-            } 
-            if (props?.manger == "gmid") {
-                url += "&gmid=1";
-            }
-            if (props?.manger == "rmid") {
-                url += "&rmid=1";
-            }
-
-            const response = await fetch(url);
-            const result = await response.json();
-            setData(result);
-        };
-        fetchData();
-    }, []);
+    let url = 'user?cid=';
+    if (props?.cuserid) {
+        url += props?.cuserid;
+    } 
+    if (props?.manger == "gmid") {
+        url += "&gmid=1";
+    }
+    if (props?.manger == "rmid") {
+        url += "&rmid=1";
+    }
+    const data = useCachedJson(url);
     //console.log(data);
     return (
         <React.Fragment>

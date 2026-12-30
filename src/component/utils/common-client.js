@@ -3,14 +3,16 @@ import Cookies from 'js-cookie';
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import { toast } from "react-toastify";
+import { clearApiCache } from "./api-cache";
 
 export async function form_submit_call(props) {
     // console.log("SubmitCall props:", props);
-    const res = await fetch(process.env.NEXT_PUBLIC_API_URL + "/" + props?.endpoint, {
+    const res = await fetch(process.env.NEXT_PUBLIC_API_URL + props?.endpoint, {
         method: props?.method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(props?.data),
     });
+    clearApiCache();
     if (res.ok) {
         const responseData = await res.json();
         toast.success(responseData.message || "Operation successful");
@@ -79,7 +81,7 @@ export async function getAll(endpoint) {
     if (!endpoint) {
         return [];
     }
-    const response = await fetch(process.env.NEXT_PUBLIC_API_URL + '/' + endpoint);
+    const response = await fetch(process.env.NEXT_PUBLIC_API_URL + endpoint);
     const data = await response.json();
     if (data.length === 0) {
         return '';
@@ -88,7 +90,7 @@ export async function getAll(endpoint) {
     return data;
 }
 export async function statusName(props) {
-    const response = await fetch(process.env.NEXT_PUBLIC_API_URL + '/lead-status?status_id=' + props.status_id);
+    const response = await fetch(process.env.NEXT_PUBLIC_API_URL + 'lead-status?status_id=' + props.status_id);
     const data = await response.json();
     if (data.length === 0) {
         return '';
@@ -96,7 +98,7 @@ export async function statusName(props) {
     return data[0].lead_status_name;
 }
 export async function projectName(props) {
-    const response = await fetch(process.env.NEXT_PUBLIC_API_URL + '/project?project_id=' + props.project_id);
+    const response = await fetch(process.env.NEXT_PUBLIC_API_URL + 'project?project_id=' + props.project_id);
     const data = await response.json();
     if (data.length === 0) {
         return '';

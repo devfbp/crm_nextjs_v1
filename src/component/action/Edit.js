@@ -29,7 +29,7 @@ export default function EditAction(props) {
                             <i className={`fa-light fa-edit ${props?.iconclass ? "text-info" : ""}`}></i>
                         </Link>
                         :
-                        <button className={`btn btn-sm btn-icon ${props?.iconclass ? "" : "btn-primary"}`} onClick={() => getData(props?.id)}>
+                        <button title="Edit" className={`btn btn-sm btn-icon ${props?.iconclass ? "" : "btn-primary"}`} onClick={() => getData(props?.id)}>
                             <i className={`fa-light fa-edit ${props?.iconclass ? "text-info" : ""}`}></i>
                         </button >
                     }

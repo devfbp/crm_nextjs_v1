@@ -16,7 +16,7 @@ export default function Home(props: Props) {
     const [records, setRecords] = useState<any>();
     useEffect(() => {
         const fetchData = async () => {
-            const response = await fetch(process.env.NEXT_PUBLIC_API_URL + '/user-team?id=' + props.params.slug);
+            const response = await fetch(process.env.NEXT_PUBLIC_API_URL + 'user-team?id=' + props.params.slug);
             const result = await response.json();
             // console.log("Fetched Records:", result);
             setRecords(result);

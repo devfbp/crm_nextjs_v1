@@ -9,7 +9,7 @@ export default function UploadXlsx() {
       <div className="card-header">
         Bulk Upload Leads
       </div>
-      <div className="card-body p-5">
+      <div className="card-body p-3">
         <BulkUpload />
       </div>
     </div>

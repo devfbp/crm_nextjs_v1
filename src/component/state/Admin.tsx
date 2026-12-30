@@ -3,17 +3,14 @@ import React from 'react'
 import { useState, useEffect } from 'react'
 import EditAction from '../action/Edit'
 import DeleteAction from "../action/Delete"
+import { getCachedJson } from "@/component/utils/api-cache"
 import { STATE_MENU_ID } from "@/data/constants";
 
 const Admin = (props: any) => {
     const [data, setData] = useState<Array<any>>([]);
     useEffect(() => {
-        const fetchData = async () => {
-            const response = await fetch(process.env.NEXT_PUBLIC_API_URL + '/state');
-            const result = await response.json();
-            setData(result);
-        };
-        fetchData();
+        // Runs on every re-render of the page; only the first one, and the one after a delete, asks the server
+        getCachedJson('state').then(setData).catch((error: unknown) => console.error("Error fetching data:", error));
     }, [props]);
 
     return (

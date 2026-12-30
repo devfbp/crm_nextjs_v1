@@ -4,6 +4,7 @@ import Link from "next/link";
 import Footer from "../footer/Footer";
 import { useRouter } from 'next/navigation';
 import { toast } from "react-toastify";
+import { clearApiCache } from "../utils/api-cache";
 
 const LoginContent3 = () => {
   const [username, setUsername] = useState('');
@@ -13,13 +14,6 @@ const LoginContent3 = () => {
 
   const router = useRouter();
   const [passwordVisible, setPasswordVisible] = useState<boolean>(false);
-
-  // useEffect(() => {
-  //   const token = localStorage.getItem("remember_token") || sessionStorage.getItem("token");
-  //   if (token) {
-  //     router.replace('/');
-  //   }
-  // }, [router]);
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -33,13 +27,11 @@ const LoginContent3 = () => {
       // window.location.href = '/';
       //router.push('/');
       //console.log("response", await res.json());
-      const token = await res.json();
-      if (remember) {
-        localStorage.setItem("remember_token", JSON.stringify(token.token));
-      } else {
-        const fakeToken = "";
-        sessionStorage.setItem("remember_token", JSON.stringify(fakeToken));
-      }
+      // The login lives only in the httpOnly cookie, which page scripts cannot read.
+      // Older versions also kept a copy of the token here; nothing used it.
+      localStorage.removeItem("remember_token");
+      sessionStorage.removeItem("remember_token");
+      clearApiCache();
       router.replace('/');
       router.refresh();
     } else {
@@ -53,12 +45,13 @@ const LoginContent3 = () => {
     <div className="main-content login-panel login-panel-3 min-vh-100">
       <div className="container">
         <div className="d-flex justify-content-end">
-          <div className="login-body mb-10">
-            <div className="top d-flex justify-content-between align-items-center mb-10 mt-10">
+          <div className="login-body">
+            <div className="top d-flex justify-content-between align-items-center">
               <div className="logo">
-                <img src={process.env.NEXT_PUBLIC_BLACK_LOGO} alt="Logo" />
+                <img className="logo-on-light" src="/assets/images/logo-black.png" alt="Logo" />
+                <img className="logo-on-dark" src={process.env.NEXT_PUBLIC_BIG_LOGO} alt="Logo" />
               </div>
-              <h1 className="panel-title text-white text-uppercase">Login</h1>
+              <h1 className="panel-title text-uppercase">Login</h1>
             </div>
             <div className="bottom pt-0">
               <form onSubmit={handleLogin}>
@@ -71,7 +64,7 @@ const LoginContent3 = () => {
                     className="form-control"
                     placeholder="Username or email address"
                   /> */}
-                  <input className="form-control" placeholder="Username or email address" value={username} onChange={(e) => setUsername(e.target.value)} />
+                  <input className="form-control" autoComplete="username" aria-label="Username or email address" placeholder="Username or email address" value={username} onChange={(e) => setUsername(e.target.value)} />
                 </div>
                 <div className="input-group mb-5">
                   <span className="input-group-text">
@@ -84,7 +77,9 @@ const LoginContent3 = () => {
                   /> */}
                   <input 
                     type={passwordVisible ? "text" : "password"}
-                    placeholder="Password" 
+                    placeholder="Password"
+                    aria-label="Password"
+                    autoComplete="current-password"
                     className="form-control rounded-end" 
                     value={password} onChange={(e) => setPassword(e.target.value)} />
                   <a
@@ -92,7 +87,7 @@ const LoginContent3 = () => {
                     className="password-show"
                     onClick={togglePasswordVisibility}
                   >
-                    <i className={`fa-duotone ${passwordVisible ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                    <i className={`fa-regular ${passwordVisible ? 'fa-eye-slash' : 'fa-eye'}`}></i>
                   </a>
                 </div>
                 <div className="d-flex justify-content-between mb-25">
@@ -100,17 +95,18 @@ const LoginContent3 = () => {
                     <input
                       className="form-check-input"
                       type="checkbox"
+                      id="loginCheckbox"
                       checked={remember}
                       onChange={(e) => setRemember(e.target.checked)}
                     />
                     <label
-                      className="form-check-label text-white"
+                      className="form-check-label"
                       htmlFor="loginCheckbox"
                     >
                       Remember Me
                     </label>
                   </div>
-                  <Link href="/forgot-password" className="text-white fs-14">
+                  <Link href="/forgot-password" className=" fs-14">
                     Forgot Password?
                   </Link>
                 </div>

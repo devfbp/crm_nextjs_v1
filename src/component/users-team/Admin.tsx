@@ -2,9 +2,7 @@
 import Loader from "@/component/Loader";
 import React, { useEffect, useState, useMemo } from "react";
 import { Table, Spinner, Alert } from "react-bootstrap";
-import { OverlayScrollbarsComponent } from "overlayscrollbars-react";
 import PaginationSection from "../PaginationSection";
-import UserName from "./UserName";
 import DeleteAction from "../action/Delete";
 import EditAction from "../action/Edit";
 
@@ -12,6 +10,8 @@ interface Team {
   id?: number;
   team_name: string;
   team_leader_id: string;
+  team_leader_name?: string;
+  member_names?: string[];
   user_team_id: string;
 }
 
@@ -41,7 +41,7 @@ const ScrollDataTableSection: React.FC = () => {
 
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/user-team`
+          `${process.env.NEXT_PUBLIC_API_URL}user-team`
         );
 
         if (!response.ok) {
@@ -78,8 +78,7 @@ const ScrollDataTableSection: React.FC = () => {
           {/* Table */}
           {!loading && !error && (
             <>
-              <OverlayScrollbarsComponent>
-                <div style={{ maxHeight: "300px" }}>
+              <div className="table-wrapper">
                   <Table
                     hover
                     id="componentDataTable"
@@ -99,8 +98,8 @@ const ScrollDataTableSection: React.FC = () => {
                         currentData.map((team, index) => (
                           <tr key={team.id ?? index}>
                             <td>{team.team_name}</td>
-                            <td><UserName type="single" user_id={team?.team_leader_id} /></td>
-                            <td><UserName type="multiple" user_id={team?.user_team_id} /></td>
+                            <td>{team.team_leader_name}</td>
+                            <td className="wrap-cell">{team.member_names?.join(", ")}</td>
                             <td>
                               <div className="btn-box">
                               <EditAction
@@ -123,15 +122,14 @@ const ScrollDataTableSection: React.FC = () => {
                         ))
                       ) : (
                         <tr>
-                          <td colSpan={2} className="text-center py-3">
+                          <td colSpan={4} className="text-center py-3">
                             No data available
                           </td>
                         </tr>
                       )}
                     </tbody>
                   </Table>
-                </div>
-              </OverlayScrollbarsComponent>
+              </div>
 
               {/* Pagination */}
               {totalPages > 1 && (

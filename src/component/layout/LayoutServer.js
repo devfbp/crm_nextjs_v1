@@ -1,6 +1,6 @@
 import LayoutClient from "./LayoutClient";
-import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
+import { verifySession } from "@/lib/session-token";
 
 // Runs on the server for every page request, so keep it cheap.
 // (It used to also Cryptr-encrypt the session: 100,000 synchronous PBKDF2
@@ -14,15 +14,7 @@ export default function LayoutServer({ children }) {
 
     if (token) {
         try {
-            const decoded = jwt.verify(
-                token,
-                process.env.JWT_SECRET
-            );
-
-            if (typeof decoded !== 'string') {
-                session = decoded;
-            }
-
+            session = verifySession(token);
         } catch (error) {
             console.error("Invalid token:", error);
         }

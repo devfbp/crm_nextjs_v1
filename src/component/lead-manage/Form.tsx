@@ -212,18 +212,18 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
 
   return (
     <>
-      <form className="row g-3" ref={formRef} onSubmit={handleSubmit}>
+      <form ref={formRef} onSubmit={handleSubmit}>
         {/* Hidden ID for edit */}
         <input type="hidden" name="slug" value={form.slug} />
-        <div className="row">
-          <div className="col-12 m-0">
+        <div className="lead-form">
+          <div className="lead-form-wide">
             <div className="card">
               <div className="card-header">
                 Basic Information
               </div>
               <div className="card-body">
                 <div className="row">
-                  <div className="col-3 pb-3">
+                  <div className="col-md-3 pb-3">
                     <label htmlFor="name" className="form-label">
                       Customer Name
                     </label>
@@ -267,8 +267,8 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                         readOnly={accessMenuRole(1) ? false : true}
                       />
                       <span className="input-icon">
-                        <a href={`https://wa.me/91${form.mobile_no}`} target="_blank" rel="noopener noreferrer">
-                          <i className="whatsapp-icon"></i>
+                        <a href={`https://wa.me/91${form.mobile_no}`} target="_blank" rel="noopener noreferrer" title="Open WhatsApp chat">
+                          <i className="fa-brands fa-whatsapp whatsapp-icon"></i>
                         </a>
                       </span>
                     </div>
@@ -330,9 +330,8 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                       <p className="text-danger">{errors.email_id[0]}</p>
                     )}
                   </div>
-                  {accessMenuRole(2) &&
-                  <div className="col-md-6 p-0">                    
-                                          
+                  {accessMenuRole(2) && records?.view_data?.project_name &&
+                  <div className="col-12">
                       Project : <strong>{records?.view_data?.project_name}</strong>
                   </div>
                   }
@@ -342,7 +341,7 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
             </div>
           </div>
           {accessMenuRole(1) ?
-            <div className="col-lg-6 m-0">
+            <div className="lead-form-tall">
               <div className="card">
                 <div className="card-header">
                   Project and Source Information
@@ -418,7 +417,7 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
             </>
           }
           {submitConfig.action === 2 &&
-            <div className="col-lg-6 m-0">
+            <div>
               <div className="card">
                 <div className="card-header">
                   <div>Lead History</div>
@@ -427,7 +426,7 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                   <div className="row">
 
                     <>
-                      <div className="col-sm-12 col-6 scrollContainer" style={{ maxHeight: "200px", overflowY: "auto", border: "1px solid #ccc", padding: "10px", borderRadius: "20px" }}>
+                      <div className="col-12 scrollContainer lead-form-history">
 
                         <History lead_id={form.lead_id} overflow="no" remarks={form.remarks} />
                       </div>
@@ -439,7 +438,7 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
             </div>
           }
 
-          <div className="col-lg-6 m-0">
+          <div>
             <div className="card">
               <div className="card-header">
                 <div>Lead Status</div>
@@ -590,24 +589,20 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                     </>
                   }
                 </div>
-                <div className="col-sm-12">
-                  <div className="row">
-                    <div className="col-12   custom-btn-box">
-                      <button type="submit" className="btn btn-primary btn-sm mt-5">
-                        {submitConfig.action === 1 ? "Submit" : "Update"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleReset}
-                        className="btn btn-danger btn-sm mt-5"
-                      >
-                        Reset
-                      </button>
-                      <Link href={"/leads"} className="btn btn-sm btn-secondary">
-                        Back
-                      </Link>
-                    </div>
-                  </div>
+                <div className="custom-btn-box form-actions">
+                  <button type="submit" className="btn btn-primary btn-sm">
+                    {submitConfig.action === 1 ? "Submit" : "Update"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="btn btn-danger btn-sm"
+                  >
+                    Reset
+                  </button>
+                  <Link href={"/leads"} className="btn btn-sm btn-secondary">
+                    Back
+                  </Link>
                 </div>
               </div>
             </div>

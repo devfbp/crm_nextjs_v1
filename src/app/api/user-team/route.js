@@ -43,7 +43,26 @@ export async function GET(request) {
         [orderBy]: 'asc'
       }
     });
-    return Response.json(dataItems);
+    // Leader and member names, so the list needs no extra request per row
+    const [leaders, members] = await Promise.all([
+      prisma.user.findMany({
+        where: { user_id: { in: dataItems.map((team) => team.team_leader_id).filter(Boolean) } },
+        select: { user_id: true, name: true }
+      }),
+      prisma.user_team_member.findMany({
+        where: { user_team_id: { in: dataItems.map((team) => team.user_team_id) } },
+        select: { user_team_id: true, user: { select: { name: true } } }
+      }),
+    ]);
+    const leaderNames = new Map(leaders.map((user) => [user.user_id, user.name]));
+    return Response.json(dataItems.map((team) => ({
+      ...team,
+      team_leader_name: leaderNames.get(team.team_leader_id) || "",
+      member_names: members
+        .filter((member) => member.user_team_id === team.user_team_id)
+        .map((member) => member.user?.name)
+        .filter(Boolean)
+    })));
   } catch (error) {
     console.error('Error fetching users:', error);
     return Response.json({ success: false, message: error.message }, { status: 500 });

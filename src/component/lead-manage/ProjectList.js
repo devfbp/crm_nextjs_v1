@@ -21,7 +21,7 @@ export default function Autocomplete({ form, setForm }) {
         }
 
         // 🔹 Call API dynamically
-        const res = await fetch(process.env.NEXT_PUBLIC_API_URL + `/project?search=${input}`);
+        const res = await fetch(process.env.NEXT_PUBLIC_API_URL + `project?search=${input}`);
         const data = await res.json();
 
         setFiltered(data); // assuming API returns array of strings
@@ -68,8 +68,8 @@ const listStyle = {
     top: "100%",
     left: 0,
     right: 0,
-    border: "1px solid #ccc",
-    background: "#071739",
+    border: "1px solid var(--app-border)",
+    background: "var(--app-surface)",
     listStyle: "none",
     margin: 0,
     padding: 0,

@@ -11,6 +11,7 @@ type Props<T> = {
   totalRecords: number;
   dataPerPage: number;
   pageNumbers: number[];
+  children?: React.ReactNode; // extra controls beside the count
 };
 
 const PaginationSection = <T,>({
@@ -21,12 +22,12 @@ const PaginationSection = <T,>({
   paginate,
   totalPages,
   totalRecords,
-  pageNumbers,
+  children,
 }: Props<T>) => {
 
   // Generate pagination with dots
   const getPaginationRange = () => {
-    const delta = 10; // pages before & after current
+    const delta = 3; // pages before & after current
     const range: (number | string)[] = [];
 
     // Always show first page
@@ -62,10 +63,13 @@ const PaginationSection = <T,>({
 
   return (
     <div className="table-bottom-control">
-      <div className="dataTables_info">
-        Showing {indexOfFirstData + 1} to{" "}
-        {Math.min(indexOfFirstData + dataList.length, indexOfLastData)} of{" "}
-        {totalRecords}
+      <div className="table-tools">
+        <div className="dataTables_info">
+          Showing {totalRecords ? indexOfFirstData + 1 : 0} to{" "}
+          {Math.min(indexOfFirstData + dataList.length, indexOfLastData)} of{" "}
+          {totalRecords?.toLocaleString("en-US")}
+        </div>
+        {children}
       </div>
 
       <div className="dataTables_paginate paging_simple_numbers">

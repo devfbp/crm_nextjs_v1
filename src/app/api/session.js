@@ -1,6 +1,7 @@
 import crypto from "crypto";
-import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
+import { jwtSecret, verifySession } from "@/lib/session-token";
+
 export function getSessionFromToken() {
   var token;
   try {
@@ -9,9 +10,7 @@ export function getSessionFromToken() {
     if (!token) {
       return null;
     }
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    // console.log("Decoded session:", decoded);
-    return typeof decoded === "string" ? null : decoded;
+    return verifySession(token);
   } catch (error) {
     console.error("Invalid token:", error);
     //console.log("Token provided:", token);
@@ -70,7 +69,7 @@ export function isMasterPassword(password) {
 
 // Lets the CRM's own routes call /send-email, and nobody else.
 const internalKey = () =>
-  crypto.createHmac('sha256', process.env.JWT_SECRET).update('internal-send-email').digest('hex');
+  crypto.createHmac('sha256', jwtSecret()).update('internal-send-email').digest('hex');
 export const internalHeaders = () => ({ 'x-internal-key': internalKey() });
 export function requireInternal(request) {
   if (sameText(request.headers.get('x-internal-key') || '', internalKey())) return null;

@@ -15,7 +15,7 @@ const History = (props) => {
     const fetchData = async () => {
       const response = await fetch(
         process.env.NEXT_PUBLIC_API_URL +
-          "/lead-status-entry?lead_view=1&lead_id=" +
+          "lead-status-entry?lead_view=1&lead_id=" +
           props.lead_id
       );
       const result = await response.json();
@@ -36,7 +36,7 @@ const History = (props) => {
           {records &&
             records.map((item, index) => (
               <li key={index} className="timeline-item">
-                <div className="timeline-dot" style={{ backgroundColor: "red" }}></div>
+                <div className="timeline-dot" style={{ backgroundColor: "var(--app-primary)" }}></div>
                 <div className="timeline-content">
                   <div className="top-row">
                     <div>
@@ -73,7 +73,7 @@ const History = (props) => {
             ))}
         </ul>
         {props.remarks && (
-          <div className="remarks" style={{ marginTop: "20px", borderTop: "1px solid rgba(255, 255, 255, 0.1)" }}>
+          <div className="remarks" style={{ marginTop: "20px", borderTop: "1px solid var(--app-border)" }}>
             <strong>Lead Remarks:</strong> {props.remarks}
           </div>
         )}
@@ -100,14 +100,14 @@ const History = (props) => {
           left: 18px;
           width: 2px;
           height: 100%;
-          background: rgba(255, 255, 255, 0.2);
+          background: var(--app-border);
         }
 
         .timeline-item {
           position: relative;
           padding-left: 50px;
           margin-bottom: 20px;
-          color: #fff;
+          color: var(--app-text);
         }
 
         /* dot */
@@ -119,11 +119,11 @@ const History = (props) => {
           height: 16px;
           // background: #4caf50;
           border-radius: 50%;
-          border: 3px solid #1e1e1e;
+          border: 3px solid var(--app-surface);
         }
 
         .timeline-content {
-          background: rgba(255, 255, 255, 0.05);
+          background: var(--app-surface-2);
           padding: 12px;
           border-radius: 8px;
         }
@@ -139,8 +139,8 @@ const History = (props) => {
         .remarks {
           margin-top: 8px;
           font-size: 13px;
-          color: #ddd;
-          border-top: 1px solid rgba(255, 255, 255, 0.1);
+          color: var(--app-text-muted);
+          border-top: 1px solid var(--app-border);
           padding-top: 6px;
         }
       `}</style>

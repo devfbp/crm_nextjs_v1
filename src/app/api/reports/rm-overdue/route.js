@@ -1,5 +1,6 @@
 import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken, requireLogin } from "../../session";
+import { denyOtherUser } from "../../lead-access";
 import { buildRmLeadArray } from "../rm-lead-array";
 
 export async function GET(request) {
@@ -7,20 +8,12 @@ export async function GET(request) {
   if (denied) return denied;
   const { searchParams } = new URL(request.url);
   const token = getSessionFromToken();
-  const bearer = request.headers.get("Authorization") || "";
-  const authToken = bearer.replace("Bearer ", "").trim();
   const rm_user_id = searchParams.get("rm_user_id");
   const from_date = searchParams.get("from_date");
   const to_date = searchParams.get("to_date");
-  // console.log("Received token:", authToken);
-  // console.log("Expected token:", process.env.NEXT_PUBLIC_BEARER_TOKEN);
-  if (authToken != process.env.NEXT_PUBLIC_BEARER_TOKEN && process.env.NEXT_PUBLIC_BEARER == "Yes") {
-    return new Response(
-      JSON.stringify({ success: false, message: "Unauthorized" }),
-      { status: 401, headers: { 'Content-Type': 'application/json' } }
-    );
-  }
   try {
+    const notYours = await denyOtherUser(rm_user_id);
+    if (notYours) return notYours;
     var todayStart = new Date();
     var todayEnd = new Date();
     if (from_date) {

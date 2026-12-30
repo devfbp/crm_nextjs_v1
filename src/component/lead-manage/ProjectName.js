@@ -1,16 +1,8 @@
 import React from 'react'
-import { useState, useEffect } from 'react'
+import { useCachedJson } from '@/component/utils/api-cache'
 
 export default function ProjectName(props) {
-    const [data, setData] = useState([]);
-    useEffect(() => {
-        const fetchData = async () => {
-            const response = await fetch(process.env.NEXT_PUBLIC_API_URL + '/project?project_id=' + props.project_id);
-            const result = await response.json();
-            setData(result);
-        };
-        fetchData();
-    }, []);
+    const data = useCachedJson('project?project_id=' + props.project_id);
     //console.log(data);
     return data.length > 0 ? (
         <React.Fragment>            

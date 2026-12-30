@@ -59,7 +59,7 @@ export default function RmDeadLeads(props) {
     setLoading(true);
     setError(null);
     try {
-      let url = `${process.env.NEXT_PUBLIC_API_URL}/reports/rm-deadlead?`;
+      let url = `${process.env.NEXT_PUBLIC_API_URL}reports/rm-deadlead?`;
       if (filters.from_date && filters.to_date) {
         url += `&from_date=${filters.from_date}`;
       }
@@ -74,8 +74,6 @@ export default function RmDeadLeads(props) {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.NEXT_PUBLIC_BEARER_TOKEN || ""
-            }`,
         },
       });
 
@@ -113,7 +111,7 @@ export default function RmDeadLeads(props) {
                 <tr>
                   <th>RM Name</th>
                   <th>
-                    <div style={{ textAlign: 'right', paddingRight: '10px' }}>
+                    <div className="text-right">
                       No of Dead Leads
                     </div>
                   </th>
@@ -138,13 +136,13 @@ export default function RmDeadLeads(props) {
                     <tr key={item.rm_user_id}>
                       <td>{item.assigned_to || "N/A"}</td>
                       <td>
-                        <div className="text-right pr-2">
+                        <div className="text-right">
                           {item._count?.lead_id <= 500 ?
                             <a href="javascript:void(0)" onClick={() => handleViewLeads(item.rm_user_id)}>
-                              {item._count?.lead_id || 0}
+                              {(item._count?.lead_id || 0).toLocaleString("en-US")}
                             </a>
                             :
-                            <>{item._count?.lead_id || 0}</>
+                            <>{(item._count?.lead_id || 0).toLocaleString("en-US")}</>
                           }
                         </div>
                       </td>

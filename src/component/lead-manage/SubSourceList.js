@@ -1,16 +1,8 @@
 import React from 'react'
-import { useState, useEffect } from 'react'
+import { useCachedJson } from '@/component/utils/api-cache'
 
 export default function List(props) {
-    const [data, setData] = useState([]);
-    useEffect(() => {
-        const fetchData = async () => {
-            const response = await fetch(process.env.NEXT_PUBLIC_API_URL + '/sub-source?source_id=' + props.source_id);
-            const result = await response.json();
-            setData(result);
-        };
-        fetchData();
-    }, []);
+    const data = useCachedJson('sub-source?source_id=' + props.source_id);
     //console.log(data);
     return (
         <React.Fragment>            

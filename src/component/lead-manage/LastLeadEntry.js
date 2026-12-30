@@ -6,7 +6,7 @@ const LastLeadEntry = ({ leadId }) => {
   useEffect(() => {
     const fetchLeadData = async () => {
       try {
-        const response = await fetch(process.env.NEXT_PUBLIC_API_URL + `/lead-status-entry?lead_view=2&lead_id=${leadId}`);
+        const response = await fetch(process.env.NEXT_PUBLIC_API_URL + `lead-status-entry?lead_view=2&lead_id=${leadId}`);
         if (response.ok) {
           const data = await response.json();
           setLeadData(data); // Assuming the API returns an array and we want the first item

@@ -46,7 +46,7 @@ const NestableTeam = () => {
             <div className="list-group-item">
               <span className="team-list">
                 <span className="avatar">
-                  <img src="assets/images/admin.png" alt="Image" />
+                  <img src="/assets/images/admin.png" alt="Image" />
                 </span>
                 <span className="part-txt">
                   <span className="name">Shaikh Abu Dardah</span>
@@ -57,7 +57,7 @@ const NestableTeam = () => {
                 <div className="list-group-item">
                   <span className="team-list">
                     <span className="avatar">
-                      <img src="assets/images/avatar-2.png" alt="Image" />
+                      <img src="/assets/images/avatar-2.png" alt="Image" />
                     </span>
                     <span className="part-txt">
                       <span className="name">Leo Sims</span>
@@ -68,7 +68,7 @@ const NestableTeam = () => {
                     <div className="list-group-item">
                       <span className="team-list">
                         <span className="avatar">
-                          <img src="assets/images/avatar-4.png" alt="Image" />
+                          <img src="/assets/images/avatar-4.png" alt="Image" />
                         </span>
                         <span className="part-txt">
                           <span className="name">Jasmine Fletcher</span>
@@ -79,7 +79,7 @@ const NestableTeam = () => {
                     <div className="list-group-item">
                       <span className="team-list">
                         <span className="avatar">
-                          <img src="assets/images/avatar-5.png" alt="Image" />
+                          <img src="/assets/images/avatar-5.png" alt="Image" />
                         </span>
                         <span className="part-txt">
                           <span className="name">Lilly Ford</span>
@@ -90,7 +90,7 @@ const NestableTeam = () => {
                     <div className="list-group-item">
                       <span className="team-list">
                         <span className="avatar">
-                          <img src="assets/images/avatar-6.png" alt="Image" />
+                          <img src="/assets/images/avatar-6.png" alt="Image" />
                         </span>
                         <span className="part-txt">
                           <span className="name">Dylan Parkin</span>
@@ -101,7 +101,7 @@ const NestableTeam = () => {
                     <div className="list-group-item">
                       <span className="team-list">
                         <span className="avatar">
-                          <img src="assets/images/avatar-3.png" alt="Image" />
+                          <img src="/assets/images/avatar-3.png" alt="Image" />
                         </span>
                         <span className="part-txt">
                           <span className="name">Megan Hawkins</span>
@@ -114,7 +114,7 @@ const NestableTeam = () => {
                 <div className="list-group-item">
                   <span className="team-list">
                     <span className="avatar">
-                      <img src="assets/images/avatar-3.png" alt="Image" />
+                      <img src="/assets/images/avatar-3.png" alt="Image" />
                     </span>
                     <span className="part-txt">
                       <span className="name">Naomi Jennings</span>
@@ -125,7 +125,7 @@ const NestableTeam = () => {
                     <div className="list-group-item nested-3">
                       <span className="team-list">
                         <span className="avatar">
-                          <img src="assets/images/avatar-2.png" alt="Image" />
+                          <img src="/assets/images/avatar-2.png" alt="Image" />
                         </span>
                         <span className="part-txt">
                           <span className="name">Michael Morgan</span>
@@ -136,7 +136,7 @@ const NestableTeam = () => {
                     <div className="list-group-item nested-3">
                       <span className="team-list">
                         <span className="avatar">
-                          <img src="assets/images/avatar-4.png" alt="Image" />
+                          <img src="/assets/images/avatar-4.png" alt="Image" />
                         </span>
                         <span className="part-txt">
                           <span className="name">Ryan Chapman</span>
@@ -147,7 +147,7 @@ const NestableTeam = () => {
                     <div className="list-group-item nested-3">
                       <span className="team-list">
                         <span className="avatar">
-                          <img src="assets/images/avatar-5.png" alt="Image" />
+                          <img src="/assets/images/avatar-5.png" alt="Image" />
                         </span>
                         <span className="part-txt">
                           <span className="name">Hayden Bull</span>

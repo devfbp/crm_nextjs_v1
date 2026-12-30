@@ -1,5 +1,6 @@
 import prisma from '../../../../lib/prisma';
 import { getSessionFromToken, requireLogin } from "../session";
+import { countCard, getBoardUserIds, getTeamUserIds } from "../lead/dashboard-card";
 
 export async function GET(request) {
   const denied = requireLogin();
@@ -9,37 +10,11 @@ export async function GET(request) {
   try {
     const where = { flag: 0 };
 
-    // Which RM(s) the board is scoped to (undefined = everyone):
-    //   "My Board"   (activeTab 0): the user, unless they're an admin (role_id <= 2)
-    //   "Team Board" (activeTab 1): the user and their team members
-    // Team members are fetched once here (they used to be re-fetched for
-    // every count).
-    let rmScope;
-    if (activeTab == 0 && token?.user_id && token?.role_id > 2) {
-      rmScope = token.user_id;
-    } else if (activeTab == 1) {
-      rmScope = token.user_id;
-      const teamMembers = await prisma.user_team_member.findMany({
-        where: {
-          leader_id: token.user_id,
-          flag: 0
-        },
-        select: {
-          member_id: true
-        }
-      });
-      if (teamMembers && teamMembers.length > 0) {
-        const memberIds = teamMembers.map(member => member.member_id);
-        rmScope = { in: [token.user_id, ...memberIds] };
-      }
-    }
-    const scoped = (filter) => (rmScope === undefined ? filter : { ...filter, rm_user_id: rmScope });
-
-    // Calculate start and end of today
-    const startOfDay = new Date();
-    startOfDay.setHours(0, 0, 0, 0);
-    const endOfDay = new Date();
-    endOfDay.setHours(24, 0, 0, 0);
+    // Which RM(s) the board is scoped to (undefined = everyone)
+    const teamUserIds = await getTeamUserIds(token);
+    const boardUserIds = getBoardUserIds(token, activeTab, teamUserIds);
+    const scoped = (filter) => (boardUserIds ? { ...filter, rm_user_id: { in: boardUserIds } } : filter);
+    const count = (card) => countCard(token, card, activeTab, teamUserIds);
 
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
@@ -51,10 +26,10 @@ export async function GET(request) {
     // one after another.
     const [
       totalLeads,
-      callsDoneTodays,
-      totalLeadsTodays,
-      svds,
-      closures,
+      callsDoneToday,
+      totalLeadsToday,
+      svd,
+      NumberofClosuresDone,
       lead_status,
       counts,
       LastBookingDate,
@@ -62,61 +37,12 @@ export async function GET(request) {
       overdueCount,
       revenueAmount,
     ] = await Promise.all([
-      // Total open leads
-      prisma.lead.count({
-        where: scoped({
-          flag: 0,
-          lead_status_id: {
-            notIn: [6, 7]
-          }
-        })
-      }),
-      // Today's calls done (any status change except "new")
-      prisma.lead_status_entry.groupBy({
-        by: ['lead_id'],
-        where: scoped({
-          created_at: { gte: startOfDay, lt: endOfDay },
-          to_status_id: { not: 1 },
-          flag: 0
-        }),
-        _count: {
-          lead_id: true
-        }
-      }),
-      // Today's new leads (to_status_id = 1)
-      prisma.lead_status_entry.groupBy({
-        by: ['lead_id'],
-        where: scoped({
-          created_at: { gte: startOfDay, lt: endOfDay },
-          to_status_id: 1,
-          flag: 0
-        }),
-        _count: {
-          lead_id: true
-        }
-      }),
-      // SVD (to_status_id = 5)
-      prisma.lead_status_entry.groupBy({
-        by: ['lead_id'],
-        where: scoped({
-          to_status_id: 5,
-          flag: 0
-        }),
-        _count: {
-          lead_id: true
-        }
-      }),
-      // Closures (to_status_id = 7)
-      prisma.lead_status_entry.groupBy({
-        by: ['lead_id'],
-        where: scoped({
-          to_status_id: 7,
-          flag: 0
-        }),
-        _count: {
-          lead_id: true
-        }
-      }),
+      // Same filters as the Manage Leads grid opened from each card
+      count('active'),
+      count('calls_today'),
+      count('leads_today'),
+      count('svd'),
+      count('closure'),
       // All lead statuses
       prisma.lead_status.findMany({ where }),
       // Counts grouped by to_status_id
@@ -162,11 +88,6 @@ export async function GET(request) {
     ]);
 
     if (lead_status.length === 0) return new Response(JSON.stringify([]), { status: 200 });
-
-    const callsDoneToday = callsDoneTodays.length;
-    const totalLeadsToday = totalLeadsTodays.length;
-    const svd = svds.length;
-    const NumberofClosuresDone = closures.length;
 
     // Map counts to lead_status
     const countByStatus = new Map(counts.map(c => [c.to_status_id, c._count.to_status_id]));

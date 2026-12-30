@@ -36,7 +36,7 @@ const FlipAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="flip-left">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -70,7 +70,7 @@ const FlipAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="flip-right">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -104,7 +104,7 @@ const FlipAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="flip-up">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -138,7 +138,7 @@ const FlipAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="flip-down">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>

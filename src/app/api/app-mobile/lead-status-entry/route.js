@@ -1,6 +1,7 @@
 import { email } from 'zod';
 import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken, requireLogin } from "../../session";
+import { denyLeads } from "../../lead-access";
 
 
 export async function POST(request) {
@@ -10,6 +11,8 @@ export async function POST(request) {
   try {
     const req = await request.json();
     const id = req.slug;
+    const hidden = await denyLeads([id]);
+    if (hidden) return hidden;
     // const duplicateLead = await prisma.lead.findFirst({
     //   where: {
     //     mobile_no: req.mobile_no,

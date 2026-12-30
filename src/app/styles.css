@@ -1,0 +1,28 @@
+/*
+  Every style sheet for the whole app, in the order in which they apply.
+
+  They are together in one file on purpose. Next sorts separate style imports in a production
+  build, so when they were in layout.tsx, adding a page could change which rule wins and with it
+  colours and sizes. Inside one file the order is fixed. Put new app-wide style sheets here,
+  above theme.css.
+*/
+
+/* Libraries */
+@import "../../public/assets/css/bootstrap.min.css";
+@import "overlayscrollbars/overlayscrollbars.css";
+@import "react-datepicker/dist/react-datepicker.css";
+@import "react-toastify/dist/ReactToastify.css";
+@import "react-date-range/dist/styles.css";
+@import "react-date-range/dist/theme/default.css";
+@import "swiper/css";
+@import "swiper/css/autoplay";
+@import "swiper/css/navigation";
+@import "swiper/css/pagination";
+@import "./icons.css";
+
+/* The template */
+@import "../../public/assets/css/style.css";
+
+/* This app. globals.scss needs Sass, so layout.tsx imports it. */
+@import "./globals.css";
+@import "./theme.css";

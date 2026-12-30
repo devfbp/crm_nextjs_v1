@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: process.env.NEXT_PUBLIC_APP_NAME + " - Leads",
   description: "",
 };
-export default function Home() {
+export default function Home({ card, board }: { card?: string; board?: string }) {
   return (
     <main className="main-content">
       <div className="row">
@@ -19,7 +19,8 @@ export default function Home() {
               {/* <div className="table-filter-option">
                 <TableFilter />
               </div> */}
-              <AdminLead fullwidth={true}/>
+              {/* key: start fresh when switching between a card's leads and all leads */}
+              <AdminLead key={`${card}-${board}`} fullwidth={true} card={card} board={board} />
             </div>
           </div>
         </div>

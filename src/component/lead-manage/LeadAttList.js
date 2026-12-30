@@ -1,16 +1,8 @@
 import React from 'react'
-import { useState, useEffect } from 'react'
+import { useCachedJson } from '@/component/utils/api-cache'
 
 export function StateList(props) {
-    const [data, setData] = useState([]);
-    useEffect(() => {
-        const fetchData = async () => {
-            const response = await fetch(process.env.NEXT_PUBLIC_API_URL + '/role');
-            const result = await response.json();
-            setData(result);
-        };
-        fetchData();
-    }, []);
+    const data = useCachedJson('role');
     //console.log(data);
     return (
         <React.Fragment>            

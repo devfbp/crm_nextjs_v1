@@ -1,5 +1,6 @@
 import { Modal, Button, Form } from "react-bootstrap";
 import UserList from "./UserList2";
+import { getCachedJson } from "@/component/utils/api-cache";
 import { useState, useEffect } from "react";
 
 interface BulkUpdateModalProps {
@@ -29,19 +30,9 @@ const BulkUpdateModal = ({
 
   // Fetch lead statuses once
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await fetch(
-          process.env.NEXT_PUBLIC_API_URL + "/lead-status"
-        );
-        const result = await response.json();
-        setData(result);
-      } catch (err) {
-        console.error("Failed to fetch lead statuses:", err);
-      }
-    };
-
-    fetchData();
+    getCachedJson("lead-status")
+      .then(setData)
+      .catch((err: unknown) => console.error("Failed to fetch lead statuses:", err));
   }, []);
 
   // Submit bulk update
@@ -50,7 +41,7 @@ const BulkUpdateModal = ({
       const ids: string[] = selectedLeads ?? [];
 
       const response = await fetch(
-        process.env.NEXT_PUBLIC_API_URL + "/lead/bulk-update",
+        process.env.NEXT_PUBLIC_API_URL + "lead/bulk-update",
         {
           method: "PUT",
           headers: {

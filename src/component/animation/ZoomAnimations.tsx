@@ -36,7 +36,7 @@ const ZoomAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="zoom-in">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -70,7 +70,7 @@ const ZoomAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="zoom-in-up">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -104,7 +104,7 @@ const ZoomAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="zoom-in-down">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -138,7 +138,7 @@ const ZoomAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="zoom-in-left">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -172,7 +172,7 @@ const ZoomAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="zoom-in-right">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -206,7 +206,7 @@ const ZoomAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="zoom-out">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -240,7 +240,7 @@ const ZoomAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="zoom-out-up">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -274,7 +274,7 @@ const ZoomAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="zoom-out-down">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -308,7 +308,7 @@ const ZoomAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="zoom-out-left">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -342,7 +342,7 @@ const ZoomAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="zoom-out-right">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>

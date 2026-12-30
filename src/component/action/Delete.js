@@ -3,6 +3,7 @@ import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation';
+import { clearApiCache } from "@/component/utils/api-cache";
 import { accessMenuCheck } from "@/component/utils/common";
 
 export default function DeleteAction(props) {
@@ -46,6 +47,7 @@ export default function DeleteAction(props) {
             const response = await fetch(delete_url, {
                 method: 'DELETE',
             });
+            clearApiCache();
             if (response.ok) {
                 //setData(data.filter(item => item.role_id !== id));
                 //toast.error("Record deleted");

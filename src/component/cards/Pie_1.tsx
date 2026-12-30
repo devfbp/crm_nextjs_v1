@@ -29,7 +29,7 @@ const SalesAnalytics: React.FC = () => {
     const fetchDashboardData = async () => {
       try {
         const response = await fetch(
-          process.env.NEXT_PUBLIC_API_URL + "/dashboard"
+          process.env.NEXT_PUBLIC_API_URL + "dashboard"
         );
         const data = await response.json();
 
@@ -75,7 +75,7 @@ const SalesAnalytics: React.FC = () => {
     <div
       className="col-lg-6 col-md-12"
       style={{
-        border: "1px solid #ccc",
+        border: "1px solid var(--app-border)",
         borderRadius: "8px",
         padding: "16px",
       }}

@@ -44,8 +44,9 @@ const HeaderProfile = () => {
           id="profileDropdown"
           onClick={toggleHeaderDropdown}
         >
-          <div><Avatar name={sessionDataString?.user_name?.toUpperCase()} size="30" /></div>
+          <div><Avatar name={sessionDataString?.user_name?.toUpperCase()} size="28" /></div>
           <div className="d-none d-lg-block">{uname}</div>
+          <i className="fa-regular fa-angle-down profile-caret"></i>
         </button>
         <ul
           className={`dropdown-menu ${headerDropdownShow ? "show" : ""}`}

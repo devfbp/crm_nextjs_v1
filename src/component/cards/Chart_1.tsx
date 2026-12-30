@@ -27,7 +27,7 @@ const SalesAnalytics: React.FC = () => {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/dashboard");
+        const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "dashboard");
         const data = await response.json();
 
         // Map API data to chart-friendly format
@@ -58,7 +58,7 @@ const SalesAnalytics: React.FC = () => {
   }
 
   return (
-    <div className="col-lg-6 col-md-12" style={{ border: "1px solid #ccc", borderRadius: "8px", padding: "16px" }}>
+    <div className="col-lg-6 col-md-12" style={{ border: "1px solid var(--app-border)", borderRadius: "8px", padding: "16px" }}>
       <div className="panel chart-panel-1">
         <div className="panel-header">
           <h5>Status Wise Leads</h5>

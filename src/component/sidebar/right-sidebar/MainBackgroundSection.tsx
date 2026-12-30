@@ -43,7 +43,7 @@ const MainBackgroundSection = () => {
             onClick={() => toggleMainBackground("assets/images/main-bg-1.jpg")}
           >
             <img
-              src="assets/images/main-bg-1.jpg"
+              src="/assets/images/main-bg-1.jpg"
               height={60}
               width={100}
               alt="Background 1"
@@ -58,7 +58,7 @@ const MainBackgroundSection = () => {
             onClick={() => toggleMainBackground("assets/images/main-bg-2.jpg")}
           >
             <img
-              src="assets/images/main-bg-2.jpg"
+              src="/assets/images/main-bg-2.jpg"
               height={60}
               width={100}
               alt="Background 2"
@@ -73,7 +73,7 @@ const MainBackgroundSection = () => {
             onClick={() => toggleMainBackground("assets/images/main-bg-3.jpg")}
           >
             <img
-              src="assets/images/main-bg-3.jpg"
+              src="/assets/images/main-bg-3.jpg"
               height={60}
               width={100}
               alt="Background 3"
@@ -88,7 +88,7 @@ const MainBackgroundSection = () => {
             onClick={() => toggleMainBackground("assets/images/main-bg-4.jpg")}
           >
             <img
-              src="assets/images/main-bg-4.jpg"
+              src="/assets/images/main-bg-4.jpg"
               height={60}
               width={100}
               alt="Background 4"

@@ -2,12 +2,11 @@
 import { isMasterPassword } from "../../session";
 import { NextResponse } from 'next/server';
 import { serialize } from 'cookie';
-import jwt from 'jsonwebtoken';
+import { signSession } from "@/lib/session-token";
 import prisma from '../../../../../lib/prisma';
 import bcrypt from "bcrypt";
 import { access } from 'fs';
 
-const SECRET = process.env.JWT_SECRET;
 
 export async function POST(request) {
   console.log('log api login');
@@ -16,7 +15,8 @@ export async function POST(request) {
     const { username, password } = body;
     const userDetail = await prisma.user.findMany({
       where: {
-        email: username
+        email: username,
+        flag: 0
       }
     });
 
@@ -52,7 +52,7 @@ export async function POST(request) {
           }
         }
         // console.log("sessionUserdata", sessionUserdata);
-        const token = jwt.sign(sessionUserdata, SECRET, { expiresIn: '24h' });
+        const token = signSession(sessionUserdata);
         const cookie = serialize('token', token, {
           httpOnly: true,
           // secure: process.env.NODE_ENV === 'production',

@@ -1,5 +1,6 @@
 import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken, requireLogin } from "../../session";
+import { denyLeads } from "../../lead-access";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,9 @@ export async function PUT(request) {
         { status: 400 }
       );
     }
+
+    const hidden = await denyLeads(lead_ids.map((item) => item?.lead_id));
+    if (hidden) return hidden;
 
     const parsedStatusId = parseInt(lead_status_id);
 
@@ -104,6 +108,8 @@ export async function DELETE(request) {
     const req = await request.json();
     const ids = req.lead_ids;
     if(ids) {
+      const hidden = await denyLeads(ids.map((id) => id?.lead_id));
+      if (hidden) return hidden;
       ids.map(async (id) => {
         //console.log("Deleting lead with id:", id);
         const deletedlead = await prisma.lead.update({

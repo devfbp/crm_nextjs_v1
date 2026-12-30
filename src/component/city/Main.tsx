@@ -6,7 +6,6 @@ import InputForm from "@/component/city/Form";
 import { CITY_MENU_ID } from "@/data/constants";
 import { accessMenuCheck } from "@/component/utils/common";
 import { useEffect, useState } from "react";
-import { vi } from "date-fns/locale";
 
 export default function Main(props: any) {
   const [records, setRecords] = useState<any>(null);

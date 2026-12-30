@@ -1,27 +1,16 @@
-import { Poppins } from "next/font/google";
-import "../../public/assets/css/bootstrap.min.css";
-import "overlayscrollbars/overlayscrollbars.css";
-import "react-datepicker/dist/react-datepicker.css";
-import "react-toastify/dist/ReactToastify.css";
-import "react-date-range/dist/styles.css";
-import "react-date-range/dist/theme/default.css";
-import "swiper/css";
-import "swiper/css/autoplay";
-import "swiper/css/navigation";
-import "swiper/css/pagination";
-import "../../public/assets/css/all.min.css";
-import "../../public/assets/css/style.css";
+import { Inter } from "next/font/google";
 import { DigiProvider } from "@/context/DigiContext";
 import LayoutServer from "@/component/layout/LayoutServer";
 import { ToastContainer } from "react-toastify";
-import "./globals.css";
+import { cookies } from "next/headers";
+import { THEME_COOKIE, resolveTheme } from "@/lib/theme";
+import "./styles.css";
 import "./globals.scss";
 
-const poppins = Poppins({
+const font = Inter({
   subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
   display: "swap",
-  variable: "--poppins",
+  variable: "--inter",
 });
 
 export default function RootLayout({
@@ -29,10 +18,11 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const theme = resolveTheme(cookies().get(THEME_COOKIE)?.value);
   return (
-    <DigiProvider>
-      <html lang="en">
-        <body className={`${poppins.variable} ${process.env.NEXT_PUBLIC_DEFAULT_THEME}-theme`}>
+    <DigiProvider initialTheme={theme}>
+      <html lang="en" data-bs-theme={theme}>
+        <body className={`${font.variable} ${theme}-theme`}>
           <LayoutServer>{children}</LayoutServer>
           <ToastContainer />
         </body>

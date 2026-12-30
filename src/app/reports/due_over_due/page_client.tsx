@@ -34,13 +34,7 @@ export default function DueOverDueReportClient() {
     <>
       <div className="col-12">
         <h2
-          className="mb-3"
-          style={{
-            color: "#fff",
-            fontSize: "1rem", textAlign: "center",
-            textDecoration: "underline"
-          }}
-        >Due/Over Due Report</h2>
+          className="report-title">Due/Over Due Report</h2>
         <div className="card">
           {/* Filters */}
           <div className="card-body p-3">
@@ -99,11 +93,11 @@ export default function DueOverDueReportClient() {
         </div>
       </div >
       <div className="col-12">
-        <div className="row">
-          <div className="col-6">
+        <div className="row g-3">
+          <div className="col-12 col-md-6">
             <RmDue filters={filters} />
           </div>
-          <div className="col-6">
+          <div className="col-12 col-md-6">
             <RmwiseLeads filters={filters} />
           </div>
         </div>

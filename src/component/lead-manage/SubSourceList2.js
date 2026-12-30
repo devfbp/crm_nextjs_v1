@@ -8,7 +8,7 @@ export default function List({ form, setForm, source_id }) {
     if (!source_id) return [];
 
     try {
-      var url = `${process.env.NEXT_PUBLIC_API_URL}/sub-source?limit=5&source_id=${source_id}`;
+      var url = `${process.env.NEXT_PUBLIC_API_URL}sub-source?limit=5&source_id=${source_id}`;
       if(inputValue) {
         url += `&search=${encodeURIComponent(inputValue)}`;
       }
@@ -39,7 +39,7 @@ export default function List({ form, setForm, source_id }) {
     const fetchSubSource = async () => {
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/sub-source?sub_source_id=${form.sub_source_id}`
+          `${process.env.NEXT_PUBLIC_API_URL}sub-source?sub_source_id=${form.sub_source_id}`
         );
         const data = await res.json();
 

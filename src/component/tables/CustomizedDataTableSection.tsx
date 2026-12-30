@@ -112,7 +112,7 @@ const CustomizedDataTableSection = () => {
                     <div className="table-product-card">
                       <div className="part-img">
                         <img
-                          src="assets/images/product-img-1.jpg"
+                          src="/assets/images/product-img-1.jpg"
                           alt="Image"
                         />
                       </div>
@@ -167,7 +167,7 @@ const CustomizedDataTableSection = () => {
                     <div className="table-product-card">
                       <div className="part-img">
                         <img
-                          src="assets/images/product-img-4.jpg"
+                          src="/assets/images/product-img-4.jpg"
                           alt="Image"
                         />
                       </div>
@@ -220,7 +220,7 @@ const CustomizedDataTableSection = () => {
                     <div className="table-product-card">
                       <div className="part-img">
                         <img
-                          src="assets/images/product-img-3.jpg"
+                          src="/assets/images/product-img-3.jpg"
                           alt="Image"
                         />
                       </div>

@@ -2,81 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
-.menugroup-icon::after {
-    content: "\f061" !important;
-}
-
-.form-control,
-.form-select {
-    border: #5b5c5e 1px solid !important;
-}
-
 .custom-btn-box {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-start;
-    align-items: baseline;
     flex-direction: row-reverse;
-    gap: 10px;
 }
 
-.main-content .table a {
-    color: #fff !important;
+.main-content .table a:not(.btn) {
+    color: var(--app-link) !important;
 }
 
 .text-new {
-    color: #53ff7b !important;
+    color: var(--status-new) !important;
 }
 
 .text-inprogress {
-    color: #ffd453 !important;
+    color: var(--status-inprogress) !important;
 }
 
 .text-followup {
-    color: #dbff58 !important;
+    color: var(--status-followup) !important;
 }
 
 .text-site-visit-fixed {
-    color: #ff84e6 !important;
+    color: var(--status-svf) !important;
 }
 
 .text-site-visit-done {
-    color: #00ffee !important;
+    color: var(--status-svd) !important;
 }
 
 .text-dead {
-    color: #ff6e7c !important;
+    color: var(--status-dead) !important;
 }
 
 .text-closed {
-    color: #c0c0c0 !important;
+    color: var(--status-closed) !important;
 }
-
-
 
 .scrollContainer {
     max-height: 400px;
     overflow-y: auto;
-    padding: 20px;
-    border-radius: 8px;
-
-    /* Hide scrollbar - Firefox */
-    scrollbar-width: none;
-
-    /* IE / Edge legacy */
-    -ms-overflow-style: none;
-}
-
-/* Hide scrollbar - Chrome / Safari */
-.scrollContainer::-webkit-scrollbar {
-    display: none;
-}
-
-.whatsapp-icon {
-  width: 30px;
-  height: 30px;
-  background-image: url("https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg");
-  background-size: contain;
-  background-repeat: no-repeat;
-  display: inline-block;
 }

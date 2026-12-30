@@ -7,9 +7,8 @@ import HeaderClock from "./HeaderClock";
 import Calculator from "./Calculator";
 import HeaderProfile from "./HeaderProfile";
 import { useDigiContext } from "@/context/DigiContext";
-import { navigatePage } from "@/component/utils/common";
 
-const HeaderSection = () => {  
+const HeaderSection = ({ startsCollapsed = false }) => {
   const {
     themeQuickToggle,
     toggleScreenSize,
@@ -26,13 +25,9 @@ const HeaderSection = () => {
     setMobileHeader(!mobileHeader);
   };
 
-  const loadHomepage = () => {
-    navigatePage("/");
-  }
-
   return (
     <div
-      className={`header ${mobileHeader ? "expanded-in-mobile" : ""}`}
+      className={`header ${startsCollapsed ? "expanded" : ""} ${mobileHeader ? "expanded-in-mobile" : ""}`}
       id="MainHeader"
       ref={mainHeaderRef}
     >
@@ -40,12 +35,12 @@ const HeaderSection = () => {
         <div className="col-xxl-6 col-xl-5 col-4 d-flex align-items-center gap-20">
           <div className="main-logo d-lg-block d-none">
             <div className="logo-big">
-              <Link href="/" onClick={loadHomepage}>
+              <Link href="/">
                 <img
                   src={`${
                     currentTheme === "light"
                       ? "/assets/images/logo-black.png"
-                      : "/assets/images/logo-big2.png"
+                      : "/assets/images/logo-big.png"
                   }`}
                   alt="Logo"
                 />
@@ -53,12 +48,12 @@ const HeaderSection = () => {
             </div>
             <div className="logo-small">
               <Link href="/">
-                <img src="assets/images/logo-small.png" alt="Logo" />
+                <img src="/assets/images/logo-small.png" alt="Logo" />
               </Link>
             </div>
           </div>
           <div className="nav-close-btn">
-            <button onClick={navQuickToggle}>
+            <button onClick={navQuickToggle} title="Toggle menu" aria-label="Toggle menu">
               <i className="fa-light fa-bars-sort"></i>
             </button>
           </div>
@@ -77,7 +72,7 @@ const HeaderSection = () => {
                 src={`${
                   currentTheme === "light"
                     ? "/assets/images/logo-black.png"
-                    : "/assets/images/logo-big2.png"
+                    : "/assets/images/logo-big.png"
                 }`}
                 alt="Logo"
               />
@@ -120,6 +115,8 @@ const HeaderSection = () => {
                     className="header-btn fullscreen-btn"
                     id="btnFullscreen"
                     onClick={toggleScreenSize}
+                    title="Full screen"
+                    aria-label="Full screen"
                   >
                     <i
                       className={`fa-light ${
@@ -130,11 +127,13 @@ const HeaderSection = () => {
                   <button
                     className="header-btn theme-color-btn"
                     onClick={themeQuickToggle}
+                    title={currentTheme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+                    aria-label={currentTheme === "light" ? "Switch to dark mode" : "Switch to light mode"}
                   >
                     <i
                       className={`fa-light ${
                         currentTheme === "light"
-                          ? "fa-cloud-moon"
+                          ? "fa-moon"
                           : "fa-sun-bright"
                       }`}
                     ></i>

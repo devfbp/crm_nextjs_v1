@@ -36,7 +36,7 @@ const FadeAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="fade-up">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -70,7 +70,7 @@ const FadeAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="fade-down">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -104,7 +104,7 @@ const FadeAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="fade-right">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -138,7 +138,7 @@ const FadeAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="fade-left">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -172,7 +172,7 @@ const FadeAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="fade-up-right">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -206,7 +206,7 @@ const FadeAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="fade-up-left">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -241,7 +241,7 @@ const FadeAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="fade-down-right">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>
@@ -275,7 +275,7 @@ const FadeAnimations = () => {
                     </pre>
                   </div>
                   <div className="text-center" data-aos="fade-down-left">
-                    <img src="assets/images/animation-card.png" alt="Image" />
+                    <img src="/assets/images/animation-card.png" alt="Image" />
                   </div>
                 </div>
               </div>

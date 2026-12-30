@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import { Table, Form, Row, Col } from "react-bootstrap";
-import { OverlayScrollbarsComponent } from "overlayscrollbars-react";
 import PaginationSection from "../PaginationSection";
 import RoleName from "./RoleName";
 import EditAction from "../action/Edit";
@@ -33,7 +32,7 @@ const ScrollDataTableSection = (props: any) => {
   useEffect(() => {
     const fetchData = async () => {
       const response = await fetch(
-        process.env.NEXT_PUBLIC_API_URL + "/user?view=1",
+        process.env.NEXT_PUBLIC_API_URL + "user?view=1",
       );
       const result = await response.json();
       console.log("Fetched Users:", result);
@@ -97,7 +96,7 @@ const ScrollDataTableSection = (props: any) => {
         <div className="card-body p-3">
 
           {/* Filters */}
-          <Row className="mb-3">
+          <Row className="g-2 mb-3">
             <Col>
               <Form.Control
                 placeholder="Search Name"
@@ -140,8 +139,7 @@ const ScrollDataTableSection = (props: any) => {
             </Col>
           </Row>
 
-          <OverlayScrollbarsComponent>
-            <div style={{ maxHeight: "300px" }}>
+          <div className="table-wrapper">
               <table id="leadsTable" className="table table-hover table-striped">
                 <thead>
                   <tr>
@@ -173,14 +171,14 @@ const ScrollDataTableSection = (props: any) => {
                   {currentData.length > 0 ? (
                     currentData.map((item) => (
                       <tr key={item.id}>
-                        <td style={{ fontSize: "14px" }}>{item.name}<br />
-                        <i style={{ fontSize: "12px" }}>{item.role_name}</i>
+                        <td>{item.name}
+                          <div className="lead-date">{item.role_name}</div>
                         </td>
                         <td>{item.email}</td>
                         <td>{item.phone_no}</td>
                         <td>{item.reporting_user_name}</td>
-                        <td style={{ textTransform: "capitalize", color: item.active === 0 ? "white" : "red" }}>
-                          {item.active === 0 ? "Active" : "Deactive"}
+                        <td className={item.active === 0 ? "text-success" : "text-danger"}>
+                          <span className="status-pill">{item.active === 0 ? "Active" : "Deactive"}</span>
                         </td>
                         <td>
                           <div className="btn-box">
@@ -204,15 +202,14 @@ const ScrollDataTableSection = (props: any) => {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={5} className="text-center">
+                      <td colSpan={6} className="text-center">
                         No records found
                       </td>
                     </tr>
                   )}
                 </tbody>
               </table>
-            </div>
-          </OverlayScrollbarsComponent>
+          </div>
 
           <PaginationSection
             currentPage={currentPage}

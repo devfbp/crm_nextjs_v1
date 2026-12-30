@@ -16,7 +16,7 @@ const VideoCallModal = () => {
         <div className="video-call">
           <div className="user">
             <div className="user-preview">
-              <img src="assets/images/avatar-big.jpg" alt="User" />
+              <img src="/assets/images/avatar-big.jpg" alt="User" />
             </div>
             <div className="part-txt">
               <span className="user-name">Amelie Harris</span>
@@ -43,7 +43,7 @@ const VideoCallModal = () => {
               </button>
             </div>
             <div className="admin-preview">
-              <img src="assets/images/admin.png" alt="Admin" />
+              <img src="/assets/images/admin.png" alt="Admin" />
             </div>
           </div>
         </div>
