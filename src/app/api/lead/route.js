@@ -1,6 +1,7 @@
 import { email } from 'zod';
 import prisma from '../../../../lib/prisma';
 import { getSessionFromToken, requireLogin, internalHeaders } from "../session";
+import { LEAD_LIST_ORDER } from "./list-order";
 import { denyLeads, denyOtherUser, getAllowedUserIds } from "../lead-access";
 
 /*
@@ -222,7 +223,7 @@ export async function GET(request) {
           where: vwhere,
           take: limit,
           skip: (page - 1) * limit,
-          orderBy: { modified_at: 'asc' }
+          orderBy: LEAD_LIST_ORDER
         }),
         prisma.leads_view.count({
           where: vwhere
@@ -231,22 +232,24 @@ export async function GET(request) {
       return Response.json({ data: dataItems, dashboard: dashboardQry, total: totalCount });
     }
 
-    const dataItems = await prisma.lead.findMany({
-      where: {
-        flag: 0,
-        ...userScope
-      },
-      take: limit,
-      orderBy: {
-        [orderBy]: 'desc'
-      }
-    });
-    const totalCount = await prisma.lead.count({
-      where: {
-        flag: 0,
-        ...userScope
-      }
-    });
+    const [dataItems, totalCount] = await Promise.all([
+      prisma.lead.findMany({
+        where: {
+          flag: 0,
+          ...userScope
+        },
+        take: limit,
+        orderBy: {
+          [orderBy]: 'desc'
+        }
+      }),
+      prisma.lead.count({
+        where: {
+          flag: 0,
+          ...userScope
+        }
+      }),
+    ]);
     return Response.json({ data: dataItems, dashboard: dashboardQry, total: totalCount });
   } catch (error) {
     console.error('Error fetching leads:', error);

@@ -1,7 +1,7 @@
 import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken, requireLogin } from "../../session";
 import { denyOtherUser } from "../../lead-access";
-import { buildRmLeadArray } from "../rm-lead-array";
+import { getLeadsByRm } from "../rm-lead-array";
 
 export async function GET(request) {
   const denied = requireLogin();
@@ -59,33 +59,10 @@ export async function GET(request) {
     } else if (rm_user_id) {
       lead_where.rm_user_id = parseInt(rm_user_id);
     }
-    const [leadAssignedDay, leadLists] = await Promise.all([
-      prisma.leads_view.groupBy({
-        by: ['rm_user_id', 'assigned_to'],
-        where: lead_where,
-        _count: {
-          lead_id: true
-        },
-        orderBy: {
-          _count: {
-            lead_id: 'desc',
-          },
-        },
-      }),
-      prisma.leads_view.findMany({
-        select: {
-          rm_user_id: true,
-          assigned_to: true,
-          lead_id: true,
-          schedule_date: true
-        },
-        where: lead_where,
-      }),
-    ]);
-    const rmLeadArray = buildRmLeadArray(leadAssignedDay, leadLists);
+    const { data, rmLeadArray } = await getLeadsByRm('leads_view', lead_where);
 
     return new Response(
-      JSON.stringify({ success: true, data: leadAssignedDay, rmLeadArray: rmLeadArray }),
+      JSON.stringify({ success: true, data, rmLeadArray }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
     );
 

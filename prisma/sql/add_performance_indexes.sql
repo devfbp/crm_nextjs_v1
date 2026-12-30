@@ -26,8 +26,8 @@ CREATE INDEX idx_lead_rm_flag_status ON `lead` (rm_user_id, flag, lead_status_id
 --   WHERE flag = 0 AND lead_status_id ...
 CREATE INDEX idx_lead_flag_status ON `lead` (flag, lead_status_id);
 
--- Lead list sort order:  ORDER BY modified_at
-CREATE INDEX idx_lead_modified_at ON `lead` (modified_at);
+-- Lead list sort order:  ORDER BY modified_at, lead_id DESC
+CREATE INDEX idx_lead_list_order ON `lead` (modified_at, lead_id DESC);
 
 -- Due / overdue / upcoming filters and counts:
 --   WHERE flag = 0 AND schedule_date ...

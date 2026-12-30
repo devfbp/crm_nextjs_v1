@@ -96,15 +96,11 @@ export async function GET(request) {
     } else if (rm_user_id) {
       notscheduledwhere.rm_user_id = parseInt(rm_user_id);
     }
-    const dueCount = await prisma.lead.count({
-      where: duewhere
-    });
-    const overdueCount = await prisma.lead.count({
-      where: overduewhere
-    });
-    const notscheduledCount = await prisma.lead.count({
-      where: notscheduledwhere
-    });
+    const [dueCount, overdueCount, notscheduledCount] = await Promise.all([
+      prisma.lead.count({ where: duewhere }),
+      prisma.lead.count({ where: overduewhere }),
+      prisma.lead.count({ where: notscheduledwhere }),
+    ]);
     // console.log(lead_status_with_count);
     return new Response(
       JSON.stringify({ success: true, data: { dueCount, overdueCount, notscheduledCount } }),

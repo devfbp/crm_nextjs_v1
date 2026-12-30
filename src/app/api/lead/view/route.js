@@ -1,5 +1,6 @@
 import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken } from "../../session";
+import { LEAD_LIST_ORDER } from "../list-order";
 import { getCardWhere, getTeamUserIds, isDashboardCard } from "../dashboard-card";
 
 // Adds `history_count` (number of lead_status_entry_view rows) to each lead,
@@ -113,7 +114,7 @@ export async function POST(request) {
             flag: 0,
             ...userScope
           },
-          orderBy: { modified_at: 'asc' }
+          orderBy: LEAD_LIST_ORDER
         }).then(attachHistoryCounts);
         return Response.json({ data: dataItems, dashboard: dashboardQry });
       }
@@ -233,7 +234,7 @@ export async function POST(request) {
           where: vwhere,
           take: limit,
           skip: (page - 1) * limit,
-          orderBy: { modified_at: 'asc' }
+          orderBy: LEAD_LIST_ORDER
         }).then(attachHistoryCounts),
         prisma.leads_view.count({
           where: vwhere

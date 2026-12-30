@@ -145,7 +145,7 @@ model lead {
   // Created by prisma/sql/add_performance_indexes.sql
   @@index([rm_user_id, flag, lead_status_id], map: "idx_lead_rm_flag_status")
   @@index([flag, lead_status_id], map: "idx_lead_flag_status")
-  @@index([modified_at], map: "idx_lead_modified_at")
+  @@index([modified_at, lead_id(sort: Desc)], map: "idx_lead_list_order")
   @@index([flag, schedule_date], map: "idx_lead_flag_schedule")
   @@index([rm_user_id, schedule_date_time], map: "idx_lead_rm_schedule_dt")
   @@index([project_id], map: "idx_lead_project")
