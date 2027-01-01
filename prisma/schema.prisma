@@ -118,6 +118,7 @@ model lead_status {
 
 model lead {
   lead_id            Int       @id @default(autoincrement())
+  lead_number        String?   @unique(map: "uq_lead_number") @db.VarChar(200)
   customer_name      String?   @db.VarChar(200)
   mobile_no          String?   @db.VarChar(200)
   email_id           String?   @db.VarChar(200)
@@ -142,7 +143,6 @@ model lead {
   company_id         Int       @default(0)
   flag               Int       @default(0)
 
-  // Created by prisma/sql/add_performance_indexes.sql
   @@index([rm_user_id, flag, lead_status_id], map: "idx_lead_rm_flag_status")
   @@index([flag, lead_status_id], map: "idx_lead_flag_status")
   @@index([modified_at, lead_id(sort: Desc)], map: "idx_lead_list_order")
@@ -167,7 +167,6 @@ model lead_status_entry {
   company_id      Int       @default(0)
   flag            Int       @default(0)
 
-  // Created by prisma/sql/add_performance_indexes.sql
   @@index([lead_id], map: "idx_lse_lead")
   @@index([created_at], map: "idx_lse_created_at")
   @@index([rm_user_id, created_at], map: "idx_lse_rm_created")
@@ -291,6 +290,19 @@ model website_leads {
   flag            Int       @default(0)
 }
 
+model lead_docs {
+  lead_doc_id   Int       @id @default(autoincrement())
+  lead_doc_name String    @db.VarChar(200)
+  lead_id       Int
+  file_path     String?   @db.VarChar(200)
+  created_at    DateTime? @db.DateTime(0)
+  created_by    Int?
+  modified_at   DateTime? @db.DateTime(0)
+  modified_by   Int?
+  company_id    Int       @default(0)
+  flag          Int       @default(0)
+}
+
 view lead_status_entry_view {
   lead_entry_id      Int       @default(0)
   lead_id            Int       @default(0)
@@ -312,6 +324,7 @@ view lead_status_entry_view {
 
 view leads_view {
   lead_id         Int       @default(0)
+  lead_number     String?   @db.VarChar(200)
   customer_name   String?   @db.VarChar(200)
   rm_user_id      Int
   assigned_to     String    @db.VarChar(200)

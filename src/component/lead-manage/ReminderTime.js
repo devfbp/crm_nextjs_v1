@@ -87,7 +87,7 @@ const Reminder = ({ setReminderRecords }) => {
 
           const MySwal = withReactContent(Swal);
           MySwal.fire({
-            title: "Reminder for Lead #" + record.customer_name,
+            title: "Reminder for Lead " + [record.lead_number, record.customer_name].filter(Boolean).join(" - "),
             text: "" + showDateTime(record.schedule_date_time),
             icon: "warning",
             showCancelButton: !0,

@@ -7,10 +7,12 @@ import { clearApiCache } from "./api-cache";
 
 export async function form_submit_call(props) {
     // console.log("SubmitCall props:", props);
+    // With a file, the browser sets the content type of the form data itself
+    const isFormData = props?.data instanceof FormData;
     const res = await fetch(process.env.NEXT_PUBLIC_API_URL + props?.endpoint, {
         method: props?.method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(props?.data),
+        headers: isFormData ? undefined : { "Content-Type": "application/json" },
+        body: isFormData ? props.data : JSON.stringify(props?.data),
     });
     clearApiCache();
     if (res.ok) {
@@ -20,7 +22,10 @@ export async function form_submit_call(props) {
         // alert(responseData.message);
         // navigatePage('/' + props?.endpoint);
     } else {
-        const error = await res.json();
+        // The web server in front of the app answers an oversized upload with an HTML page
+        const error = res.status === 413
+            ? { success: false, message: "The file is too large for the server." }
+            : await res.json();
         toast.error(error.message || "Operation failed");
         return error;
         // alert(error.message);

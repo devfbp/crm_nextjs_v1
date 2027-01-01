@@ -3,6 +3,7 @@ import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken, requireLogin } from "../../session";
 import { denyLeads } from "../../lead-access";
 import { denyBackwardStatus } from "../../lead-status-rule";
+import { denyMissingSitePhotoInApp, readLeadRequest, saveLeadWithPhoto, storeSitePhoto } from "../../site-photo";
 
 
 export async function POST(request) {
@@ -10,12 +11,14 @@ export async function POST(request) {
   if (denied) return denied;
   const token = getSessionFromToken();
   try {
-    const req = await request.json();
+    const { req, photo } = await readLeadRequest(request);
     const id = req.slug;
     const hidden = await denyLeads([id]);
     if (hidden) return hidden;
-    const backward = await denyBackwardStatus([id], req.lead_status_id);
+    const backward = await denyBackwardStatus([id], req.lead_status_id, req.status_remarks);
     if (backward) return backward;
+    const noPhoto = await denyMissingSitePhotoInApp([id], req.lead_status_id, photo);
+    if (noPhoto) return noPhoto;
     // const duplicateLead = await prisma.lead.findFirst({
     //   where: {
     //     mobile_no: req.mobile_no,
@@ -42,10 +45,16 @@ export async function POST(request) {
       data.schedule_date = req?.schedule_date ? new Date(req.schedule_date) : null;
       data.schedule_date_time = req?.schedule_date ? new Date(req.schedule_date) : null;
     }
-    const updatedlead = await prisma.lead.update({
+    // Sent by the app when a lead is closed, like the lead form on the website
+    if (req.closed_date) data.closed_date = new Date(req.closed_date);
+    if (req.revenue) data.revenue = parseFloat(req.revenue);
+    const sitePhoto = photo ? await storeSitePhoto(photo, id, token?.user_id) : null;
+    if (sitePhoto?.denied) return sitePhoto.denied;
+    const leadUpdate = prisma.lead.update({
       where: { lead_id: id },
       data: data
     });
+    const updatedlead = await saveLeadWithPhoto(leadUpdate, sitePhoto);
     if (updatedlead) {
       await prisma.lead_status_entry.create({
         data: {

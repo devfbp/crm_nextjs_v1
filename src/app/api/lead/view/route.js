@@ -1,6 +1,9 @@
 import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken } from "../../session";
 import { LEAD_LIST_ORDER } from "../list-order";
+import { withoutPhones } from "../../lead-access";
+import { isLeadNumber } from "../../lead-number";
+import { leadSearchWhere } from "../lead-search";
 import { getCardWhere, getTeamUserIds, isDashboardCard } from "../dashboard-card";
 
 // Adds `history_count` (number of lead_status_entry_view rows) to each lead,
@@ -65,7 +68,7 @@ export async function POST(request) {
     let lead_status_id = body.lead_status_id;
     let dashboard_card = body.dashboard_card || "";
     let dashboard_board = body.dashboard_board;
-    let search = body.search || "";
+    let search = (body.search || "").trim();
     let report = body.report || "";
     let lead_ids = body.lead_ids || "";
     let project_id = body.project_id || "";
@@ -103,7 +106,7 @@ export async function POST(request) {
       if (dataItems2 && dataItems2.length > 0) {
         finalData[0].view_data = dataItems2[0];
       }
-      return Response.json(finalData);
+      return Response.json(withoutPhones(finalData));
     }
     else if (report == "1") {
       if (lead_ids) {
@@ -116,7 +119,7 @@ export async function POST(request) {
           },
           orderBy: LEAD_LIST_ORDER
         }).then(attachHistoryCounts);
-        return Response.json({ data: dataItems, dashboard: dashboardQry });
+        return Response.json({ data: withoutPhones(dataItems), dashboard: dashboardQry });
       }
     }
     
@@ -129,7 +132,8 @@ export async function POST(request) {
       vwhere.AND.push({ flag: 0 });
       if (lead_status_id) {
         vwhere.AND.push({ status_id: parseInt(lead_status_id) });
-      } else if (!dashboard_card) {
+      } else if (!dashboard_card && !isLeadNumber(search)) {
+        // Dead and Closed leads are hidden, unless one is looked up by its number
         vwhere.AND.push({ status_id: { notIn: [6, 7] } });
       }
       // Opened from a dashboard card: list exactly the leads it counted. Any
@@ -138,12 +142,7 @@ export async function POST(request) {
         vwhere.AND.push(await getCardWhere(token, dashboard_card, dashboard_board, allowedUserIds));
       }
       if (search) {
-        vwhere.AND.push({
-          OR: [
-            { customer_name: { contains: search } },
-            { mobile_no: { contains: search } }
-          ]
-        });
+        vwhere.AND.push(leadSearchWhere(search));
       }
       if (due_filter === "1") {
         todayStart.setHours(0, 0, 0, 0);
@@ -240,7 +239,7 @@ export async function POST(request) {
           where: vwhere
         }),
       ]);
-      return Response.json({ data: dataItems, dashboard: dashboardQry, total: totalCount });
+      return Response.json({ data: withoutPhones(dataItems), dashboard: dashboardQry, total: totalCount });
     }
 
     const [dataItems, totalCount] = await Promise.all([
@@ -261,7 +260,7 @@ export async function POST(request) {
         }
       }),
     ]);
-    return Response.json({ data: dataItems, dashboard: dashboardQry, total: totalCount });
+    return Response.json({ data: withoutPhones(dataItems), dashboard: dashboardQry, total: totalCount });
   } catch (error) {
     console.error('Error fetching leads:', error);
     return Response.json({ success: false, message: error.message }, { status: 500 });

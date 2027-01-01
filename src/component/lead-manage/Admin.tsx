@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState, useMemo, useCallback, useRef } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import PaginationSection from "../PaginationSectionMain";
 import { toast } from "react-toastify";
@@ -46,6 +46,7 @@ type LeadRowProps = {
 // One table row. Memoized so typing in the search box or ticking one checkbox
 // doesn't re-render every row on the page (up to 1000).
 const LeadRow = React.memo(function LeadRow({ data, isAdmin, onEdit, onSelect, onHistory }: LeadRowProps) {
+  const customerName = data.customer_name ?? "";
   return (
     <tr>
 
@@ -53,22 +54,26 @@ const LeadRow = React.memo(function LeadRow({ data, isAdmin, onEdit, onSelect, o
         <td><input type="checkbox" checked={data.selected} onChange={(e) => onSelect(data.lead_id, e.target.checked)} /></td>
       }
 
+      <td className="text-nowrap" onClick={onEdit} data-lead-id={data.lead_id}>
+        {data.lead_number}
+      </td>
+
       <td title={data.customer_name}
         className="cell-title"
         onClick={onEdit}
         data-lead-id={data.lead_id}
       >
         {(() => {
-          const breakIndex = data.customer_name.indexOf(' ', 20);
+          const breakIndex = customerName.indexOf(' ', 20);
 
           return breakIndex !== -1 ? (
             <>
-              {data.customer_name.slice(0, breakIndex)}
+              {customerName.slice(0, breakIndex)}
               <br />
-              {data.customer_name.slice(breakIndex + 1)}
+              {customerName.slice(breakIndex + 1)}
             </>
           ) : (
-            data.customer_name
+            customerName
           );
         })()}
       </td>
@@ -208,8 +213,6 @@ const LeadsTable = (props: any) => {
   const [editAccess, setEditAccess] = useState(false);
   const [historyLead, setHistoryLead] = useState<any | null>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter] = useState("");
-  const [userFilter] = useState("");
   const { navQuickToggle } = useDigiContext();
   const [totalRecords, setTotalRecords] = useState(0);
   const pageSizeOptions = [10, 50, 100, 250, 500, 1000];
@@ -324,6 +327,7 @@ const LeadsTable = (props: any) => {
 
       const result = await response.json();
       if (controller.signal.aborted) return;
+      if (!response.ok) throw new Error(result?.message || `HTTP ${response.status}`);
       const loaddata = result.data || result;
 
       setDataList(loaddata.map((r: any) => ({ ...r, selected: false })));
@@ -332,28 +336,24 @@ const LeadsTable = (props: any) => {
     } catch (error: any) {
       if (error?.name === "AbortError") return; // replaced by a newer request
       console.error(error);
-      setError("Error fetching data");
+      // Do not leave the previous leads under the error, as if they were the result
+      setDataList([]);
+      setTotalRecords(0);
+      setError("Could not load the leads. Please try again.");
     } finally {
       if (fetchAbortRef.current === controller) {
         setLoading(false);
       }
     }
   };
-  const filteredData = useMemo(() => {
-    return dataList.filter((d) => {
-      const matchesSearch =
-        !searchTerm ||
-        d.customer_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        d.mobile_no?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        d.email_id?.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesStatus = !statusFilter || d.lead_status_id.toString() === statusFilter;
-      const matchesUser = !userFilter || d.rm_user_id.toString() === userFilter;
-      return matchesSearch && matchesStatus && matchesUser;
-    });
-  }, [dataList, searchTerm, statusFilter, userFilter]);
-
   const totalPages = Math.ceil(totalRecords / dataPerPage);
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
+  // A changed filter gives a new list: staying on page 5 of the old one showed
+  // nothing when the new one is shorter.
+  const fetchFirstPage = (newFilters: any) => {
+    setCurrentPage(1);
+    fetchData(newFilters, 1, dataPerPage);
+  };
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber);
     fetchData(filters, pageNumber, dataPerPage);
@@ -470,7 +470,7 @@ const LeadsTable = (props: any) => {
     const value = String(form.rm_user_id ?? "");
     if (value === String(filters.assigned_to ?? "")) return;
     setFilters((prev) => ({ ...prev, assigned_to: value }));
-    fetchData({ ...filters, assigned_to: value }, currentPage, dataPerPage);
+    fetchFirstPage({ ...filters, assigned_to: value });
   }, [form.rm_user_id]);
 
   // Reload when the project filter changes, including when cleared to "--Select--".
@@ -478,7 +478,7 @@ const LeadsTable = (props: any) => {
     const value = String(form.project_id ?? "");
     if (value === String(filters.project_id ?? "")) return;
     setFilters((prev) => ({ ...prev, project_id: value }));
-    fetchData({ ...filters, project_id: value }, currentPage, dataPerPage);
+    fetchFirstPage({ ...filters, project_id: value });
   }, [form.project_id]);
 
   // Reload when a created-from / created-to date is picked or cleared
@@ -486,14 +486,14 @@ const LeadsTable = (props: any) => {
     const value = form.from_date || "";
     if (value === (filters.from_date || "")) return;
     setFilters((prev) => ({ ...prev, from_date: value }));
-    fetchData({ ...filters, from_date: value }, currentPage, dataPerPage);
+    fetchFirstPage({ ...filters, from_date: value });
   }, [form.from_date]);
 
   useEffect(() => {
     const value = form.to_date || "";
     if (value === (filters.to_date || "")) return;
     setFilters((prev) => ({ ...prev, to_date: value }));
-    fetchData({ ...filters, to_date: value }, currentPage, dataPerPage);
+    fetchFirstPage({ ...filters, to_date: value });
   }, [form.to_date]);
 
   // Open the lead with client-side navigation (no full page reload)
@@ -527,11 +527,11 @@ const LeadsTable = (props: any) => {
                       // Search once the user pauses typing, not on every key
                       if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
                       searchDebounceRef.current = setTimeout(() => {
-                        fetchData({ ...filters, search: value }, currentPage, dataPerPage);
+                        fetchFirstPage({ ...filters, search: value });
                       }, SEARCH_DEBOUNCE_MS);
                     }
                   }
-                  placeholder="Search Leads..."
+                  placeholder="Search lead number, name, mobile..."
                   className="form-control"
                 />
               </div>
@@ -543,7 +543,7 @@ const LeadsTable = (props: any) => {
                   onChange={(e) => {
                     const value = e.target.value;
                     setFilters({ ...filters, dueDate: value });
-                    fetchData({ ...filters, dueDate: value }, currentPage, dataPerPage);
+                    fetchFirstPage({ ...filters, dueDate: value });
                   }}>
                   <option value="">All </option>
                   <option value="1">Due</option>
@@ -561,7 +561,7 @@ const LeadsTable = (props: any) => {
                   onChange={(e) => {
                     const value = e.target.value;
                     setFilters({ ...filters, lead_status_id: value });
-                    fetchData({ ...filters, lead_status_id: value }, currentPage, dataPerPage);
+                    fetchFirstPage({ ...filters, lead_status_id: value });
                   }}
                 >
                   <LeadStatusList
@@ -639,7 +639,7 @@ const LeadsTable = (props: any) => {
             pageNumbers={pageNumbers}
             indexOfFirstData={(currentPage - 1) * dataPerPage}
             indexOfLastData={currentPage * dataPerPage}
-            dataList={filteredData}
+            dataList={dataList}
             totalRecords={totalRecords}
             dataPerPage={dataPerPage}
           >
@@ -686,6 +686,7 @@ const LeadsTable = (props: any) => {
                         <input type="checkbox" onChange={(e) => handleSelectAll(e.target.checked)} checked={dataList.every((row) => row.selected)} />
                       </th>
                     }
+                    <th onClick={() => sortColumn("lead_number")}>Lead Number</th>
                     <th onClick={() => sortColumn("customer_name")}>Lead Name</th>
                     <th onClick={() => sortColumn("project_name")}>Project</th>
                     <th>Actions</th>
@@ -702,9 +703,9 @@ const LeadsTable = (props: any) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {loading && <tr><td colSpan={isAdmin ? 9 : 7} className="text-center"><Loader /></td></tr>}
-                  {error && <tr><td colSpan={isAdmin ? 9 : 7}><Alert variant="danger">{error}</Alert></td></tr>}
-                  {!loading && dataList.length === 0 && <tr><td colSpan={isAdmin ? 9 : 7} className="text-center">No records found</td></tr>}
+                  {loading && <tr><td colSpan={isAdmin ? 10 : 7} className="text-center"><Loader /></td></tr>}
+                  {error && <tr><td colSpan={isAdmin ? 10 : 7}><Alert variant="danger">{error}</Alert></td></tr>}
+                  {!loading && !error && dataList.length === 0 && <tr><td colSpan={isAdmin ? 10 : 7} className="text-center">No records found</td></tr>}
                   {!loading && dataList.map((data) => (
                     <LeadRow
                       key={data.lead_id}

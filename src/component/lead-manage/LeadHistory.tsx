@@ -8,7 +8,7 @@ const LeadHistory = ({ show, handleClose, slug }: any) => {
         <Modal show={show} onHide={handleClose} size="xl">
             <Modal.Header closeButton>
                 <Modal.Title>
-                    Lead History: {slug?.customer_name}, {slug?.mobile_no}
+                    Lead History: {[slug?.lead_number, slug?.customer_name].filter(Boolean).join(", ")}
                 </Modal.Title>
             </Modal.Header>
 

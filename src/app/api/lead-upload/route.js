@@ -5,6 +5,7 @@ import fs from "fs";
 import path from "path";
 import prisma from "../../../../lib/prisma";
 import { getSessionFromToken, requireLogin, internalHeaders } from "../session";
+import { createLead } from "../lead-number";
 import { fr } from "date-fns/locale";
 
 export async function GET(request) {
@@ -157,25 +158,23 @@ export async function POST(request) {
       // } else {
 
       // }
-      const lead_data = await prisma.lead.create({
-        data: {
-          created_at: new Date(),
-          schedule_date: new Date(),
-          customer_name: row.customer_name,
-          mobile_no: String(row.mobile_no ?? ""),
-          email_id: row.email_id ?? null,
-          alternate_no: String(row.alternate_no ?? ""),
-          whatsapp_no: String(row.mobile_no ?? ""),
-          alternate_email: row.email_id ?? null,
-          project_id: projectId ?? 0,
-          source_id: Number(sourceId) ?? 0,
-          sub_source_id: Number(subSourceId) ?? 0,
-          rm_user_id: rm_user_id,
-          lead_status_id: 1,
-          lead_file_id: leadFile.lead_file_id,
-          remarks: row.remarks ?? "",
-          created_by: token?.user_id ?? null,
-        },
+      const lead_data = await createLead({
+        created_at: new Date(),
+        schedule_date: new Date(),
+        customer_name: row.customer_name,
+        mobile_no: String(row.mobile_no ?? ""),
+        email_id: row.email_id ?? null,
+        alternate_no: String(row.alternate_no ?? ""),
+        whatsapp_no: String(row.mobile_no ?? ""),
+        alternate_email: row.email_id ?? null,
+        project_id: projectId ?? 0,
+        source_id: Number(sourceId) ?? 0,
+        sub_source_id: Number(subSourceId) ?? 0,
+        rm_user_id: rm_user_id,
+        lead_status_id: 1,
+        lead_file_id: leadFile.lead_file_id,
+        remarks: row.remarks ?? "",
+        created_by: token?.user_id ?? null,
       });
       if (lead_data) {
         await prisma.lead_status_entry.create({

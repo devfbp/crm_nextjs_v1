@@ -2,9 +2,40 @@
 import React, { useEffect, useState } from "react";
 import "./Leads.scss";
 import { showDateTime } from "../utils/common-client";
+import { SITE_VISIT_DONE } from "../utils/lead-status-flow";
+
+// Puts each photo with the history entry it was uploaded for: the Site Visit Done
+// entry saved at (almost) the same moment. Returns lead_entry_id -> photos.
+const photosByEntry = (photos, records) => {
+  const result = {};
+  const visits = records.filter((item) => item.to_status_id === SITE_VISIT_DONE);
+  const entries = visits.length > 0 ? visits : records;
+  photos.forEach((photo) => {
+    const distance = (item) => Math.abs(new Date(item.created_at) - new Date(photo.created_at));
+    const entry = entries.reduce((best, item) => (!best || distance(item) < distance(best) ? item : best), null);
+    if (entry) (result[entry.lead_entry_id] ??= []).push(photo);
+  });
+  return result;
+};
 
 const History = (props) => {
   const [records, setRecords] = useState(null);
+  const [photos, setPhotos] = useState([]);
+
+  useEffect(() => {
+    setPhotos([]);
+    if (!props.lead_id) return;
+    let cancelled = false;
+    fetch(process.env.NEXT_PUBLIC_API_URL + "lead/site-photo?lead_id=" + props.lead_id)
+      .then((response) => (response.ok ? response.json() : []))
+      .then((result) => {
+        if (!cancelled) setPhotos(result);
+      })
+      .catch((error) => console.error("Error fetching site photos:", error));
+    return () => {
+      cancelled = true;
+    };
+  }, [props.lead_id]);
 
   useEffect(() => {
     if (!props.lead_id) {
@@ -27,6 +58,8 @@ const History = (props) => {
       cancelled = true;
     };
   }, [props.lead_id]);
+
+  const entryPhotos = photosByEntry(photos, records ?? []);
 
   return (
     <>
@@ -68,6 +101,19 @@ const History = (props) => {
                   <div className="remarks">
                     <strong>Remarks:</strong> {item.remarks || "N/A"}
                   </div>
+
+                  {entryPhotos[item.lead_entry_id] && (
+                    <div className="site-photo-list">
+                      {entryPhotos[item.lead_entry_id].map((photo) => {
+                        const url = process.env.NEXT_PUBLIC_API_URL + "lead/site-photo?id=" + photo.lead_doc_id;
+                        return (
+                          <a key={photo.lead_doc_id} href={url} target="_blank" rel="noopener noreferrer" title="Open site photo">
+                            <img src={url} alt="Site visit" loading="lazy" />
+                          </a>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </li>
             ))}
@@ -83,6 +129,21 @@ const History = (props) => {
       <style jsx>{`
         /* Scroll container (THIS is the actual scroll element) */
         
+
+        .site-photo-list {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+          margin-top: 8px;
+        }
+
+        .site-photo-list img {
+          display: block;
+          width: 140px;
+          height: 100px;
+          object-fit: cover;
+          border-radius: 8px;
+        }
 
         /* Timeline base */
         .timeline {

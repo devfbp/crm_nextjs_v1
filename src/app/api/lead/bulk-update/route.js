@@ -1,7 +1,8 @@
 import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken, requireLogin } from "../../session";
-import { denyLeads } from "../../lead-access";
+import { denyLeads, withoutPhones } from "../../lead-access";
 import { denyBackwardStatus } from "../../lead-status-rule";
+import { denyMissingSitePhoto } from "../../site-photo";
 
 export const dynamic = "force-dynamic";
 
@@ -31,8 +32,10 @@ export async function PUT(request) {
 
     const hidden = await denyLeads(lead_ids.map((item) => item?.lead_id));
     if (hidden) return hidden;
-    const backward = await denyBackwardStatus(lead_ids.map((item) => item?.lead_id), lead_status_id);
+    const backward = await denyBackwardStatus(lead_ids.map((item) => item?.lead_id), lead_status_id, status_remarks);
     if (backward) return backward;
+    const noPhoto = await denyMissingSitePhoto(lead_ids.map((item) => item?.lead_id), lead_status_id, null);
+    if (noPhoto) return noPhoto;
 
     const parsedStatusId = parseInt(lead_status_id);
 
@@ -55,8 +58,9 @@ export async function PUT(request) {
           where: { lead_id: leadId },
           data: {
             lead_status_id: parsedStatusId,
-            remarks: status_remarks,
-            rm_user_id: rm_user_id,
+            // Left empty in the form = keep what the lead has
+            remarks: status_remarks || undefined,
+            rm_user_id: parseInt(rm_user_id) || undefined,
             modified_at: new Date(),
             modified_by: token?.user_id || null
           }
@@ -75,7 +79,7 @@ export async function PUT(request) {
               from_status_id: beforeStatusId ?? 0,
               to_status_id: afterStatusId,
               from_rm_user_id: beforeLeadData?.rm_user_id ?? null,
-              rm_user_id: rm_user_id ?? null,
+              rm_user_id: updatedLead.rm_user_id,
               remarks: status_remarks || "Status Updated"
             }
           });
@@ -86,7 +90,7 @@ export async function PUT(request) {
     );
 
     return new Response(
-      JSON.stringify({ success: true, data: updatedLeads }),
+      JSON.stringify({ success: true, data: withoutPhones(updatedLeads) }),
       { status: 200 }
     );
 

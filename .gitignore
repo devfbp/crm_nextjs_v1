@@ -44,5 +44,8 @@ next-env.d.ts
 # /z_dbdump
 package-lock.json
 
+# site photos uploaded by RMs
+/src/uploads/lead-docs/
+
 # temp testing
 /scratch/

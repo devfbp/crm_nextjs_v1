@@ -1,12 +1,36 @@
-import React from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import prisma from "../../../../lib/prisma";
+import { getSessionFromToken } from "@/app/api/session";
+import { getAllowedUserIds } from "@/app/api/lead-access";
+import { isLeadNumber } from "@/app/api/lead-number";
 
-export default function Home(props: any) {
+// Short link to a lead: /leads/2027_JAN_007 opens /leads/<lead_id>/edit
+export default async function Page({ params }: { params: { slug: string } }) {
+    if (!getSessionFromToken()?.user_id) redirect("/login");
+
+    if (isLeadNumber(params.slug)) {
+        // Only leads this user may open, like everywhere else
+        const allowedUserIds = await getAllowedUserIds();
+        const lead = await prisma.lead.findFirst({
+            where: {
+                lead_number: params.slug,
+                flag: 0,
+                ...(allowedUserIds ? { rm_user_id: { in: allowedUserIds } } : {}),
+            },
+            select: { lead_id: true },
+        });
+        if (lead) redirect(`/leads/${lead.lead_id}/edit`);
+    }
+
     return (
-        <>
-            <div className="p-4 bg-white rounded-lg shadow-md">
-                <h1 className="text-2xl font-bold mb-4">Lead Details Page</h1>
-                <p>This is a placeholder for lead details.</p>
+        <main className="main-content">
+            <div className="card">
+                <div className="card-body p-3">
+                    <p>This lead was not found, or it is not assigned to you or your team.</p>
+                    <Link href="/leads" className="btn btn-sm btn-primary">Manage Leads</Link>
+                </div>
             </div>
-        </>
+        </main>
     );
 }

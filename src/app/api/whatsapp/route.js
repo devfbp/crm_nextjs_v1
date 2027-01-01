@@ -11,12 +11,12 @@ export async function POST(request) {
     myHeaders.append("Content-Type", "application/json");
     myHeaders.append("authkey", process.env.WHATSAPP_API_KEY);
     const url = "https://api.msg91.com/api/v5/whatsapp/whatsapp-outbound-message/bulk/";
-    var list_of_phone_numbers = ["919944893484"];
+    var list_of_phone_numbers = [process.env.WHATSAPP_API_ADMIN_NUMBER || "919944893484"];
     var body_rmname = "Test";
-    var body_customername = "Lead";
+    var body_message= "Lead";
     var body_mobile = "N/A";
     var body_project = "N/A";
-    if (lead.rm_user_id) {
+    if (lead.rm_user_id && process.env.WHATSAPP_API_MODE === "1") {
       const rm_user = await prisma.user.findUnique({
         where: { user_id: lead.rm_user_id },
       });
@@ -30,7 +30,8 @@ export async function POST(request) {
       // list_of_phone_numbers = [phone.length === 10 ? "91" + phone : phone];
     }
     if (lead.customer_name) {
-      body_customername = lead.customer_name;
+      // body_customername = lead.customer_name;
+      body_message = "Customer Name: " + lead.customer_name + ", Lead Number: " + (lead.lead_number || lead.lead_id);
     }
     var raw = JSON.stringify({
       "integrated_number": "15550673779",
@@ -39,7 +40,7 @@ export async function POST(request) {
         "messaging_product": "whatsapp",
         "type": "template",
         "template": {
-          "name": "fbpw2",
+          "name": "general_lead",
           "language": {
             "code": "en",
             "policy": "deterministic"
@@ -51,25 +52,15 @@ export async function POST(request) {
                 ...list_of_phone_numbers
               ],
               "components": {
-                "body_rmname": {
+                "body_var_1": {
                   "type": "text",
-                  "value": body_rmname,
-                  "parameter_name": "rmname"
+                  "value": body_rmname + ",",
+                  "parameter_name": "var_1"
                 },
-                "body_customername": {
+                "body_var_2": {
                   "type": "text",
-                  "value": body_customername,
-                  "parameter_name": "customername"
-                },
-                "body_mobile": {
-                  "type": "text",
-                  "value": body_mobile,
-                  "parameter_name": "mobile"
-                },
-                "body_project": {
-                  "type": "text",
-                  "value": body_project,
-                  "parameter_name": "project"
+                  "value": body_message,
+                  "parameter_name": "var_2"
                 }
               }
             }

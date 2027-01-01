@@ -2,6 +2,7 @@ import { Modal, Button, Form } from "react-bootstrap";
 import UserList from "./UserList2";
 import { getCachedJson } from "@/component/utils/api-cache";
 import { useState, useEffect } from "react";
+import { toast } from "react-toastify";
 
 interface BulkUpdateModalProps {
   show: boolean;
@@ -37,6 +38,10 @@ const BulkUpdateModal = ({
 
   // Submit bulk update
   const submitBulkUpdate = async () => {
+    if (!(Number(bulkForm.lead_status_id) > 0)) {
+      toast.error("Please select a status");
+      return;
+    }
     try {
       const ids: string[] = selectedLeads ?? [];
 
@@ -57,17 +62,14 @@ const BulkUpdateModal = ({
       );
 
       if (!response.ok) {
-        throw new Error("Bulk update failed");
+        const error = await response.json().catch(() => null);
+        throw new Error(error?.message || "Bulk update failed");
       }
 
-      console.log("Bulk update successful");
-    } catch (err) {
+      window.location.reload();
+    } catch (err: any) {
       console.error("Error:", err);
-    } finally {
-      // optional refresh logic
-      if (typeof window !== "undefined") {
-        window.location.reload();
-      }
+      toast.error(err?.message || "Bulk update failed");
     }
   };
 

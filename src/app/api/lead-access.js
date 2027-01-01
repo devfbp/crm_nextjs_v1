@@ -13,6 +13,19 @@ export async function getAllowedUserIds() {
   return [session.user_id, ...members.map((m) => m.member_id)];
 }
 
+// Customer phone numbers are for Super Admin and Admin only.
+export const canSeePhones = () => getSessionFromToken()?.role_id <= 2;
+
+// Use on every lead sent to the website: takes one lead or a list, and leaves the
+// phone numbers out for everyone who may not see them.
+export function withoutPhones(leads) {
+  if (!leads || canSeePhones()) return leads;
+  if (Array.isArray(leads)) return leads.map(withoutPhones);
+  const { mobile_no, alternate_no, whatsapp_no, ...lead } = leads;
+  if (lead.view_data) lead.view_data = withoutPhones(lead.view_data);
+  return lead;
+}
+
 export async function canAccessLeads(leadIds) {
   const allowed = await getAllowedUserIds();
   if (!allowed) return true;

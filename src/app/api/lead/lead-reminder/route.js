@@ -1,5 +1,6 @@
 import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken, requireLogin } from "../../session";
+import { withoutPhones } from "../../lead-access";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export async function GET(request) {
     return new Response(
       JSON.stringify({
         success: true,
-        data: leadsData
+        data: withoutPhones(leadsData)
       }),
       { status: 200 }
     );

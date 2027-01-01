@@ -12,7 +12,9 @@ import DatePicker from "react-datepicker";
 import { form_submit_call, displayDate, parseDate } from "../utils/common-client";
 // import "react-datepicker/dist/react-datepicker.css";
 import LastLeadEntry from "./LastLeadEntry";
-import { accessMenuRole } from "../utils/common";
+import { accessMenuRole, getUserSessionData } from "../utils/common";
+import { useCachedJson } from "../utils/api-cache";
+import { canMoveBackWithReason, canMoveStatus, SITE_PHOTO_MAX_MB, SITE_VISIT_DONE } from "../utils/lead-status-flow";
 import LeadHistory from "./LeadHistory";
 import Link from "next/link";
 import "./Leads.scss";
@@ -23,6 +25,7 @@ interface InputFormProps {
   records?: {
     slug: any,
     lead_id: string,
+    lead_number?: string | null,
     customer_name: string,
     mobile_no: string,
     email_id: string,
@@ -88,7 +91,29 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
   });
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [selectedSourceId, setSelectedSourceId] = useState(null);
-  const [closeStatus, setCloseStatus] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false); // known at once; the state only after the next render
+  const closeStatus = Number(form.lead_status_id) === 7; // Closed: asks for date and revenue
+  const [sitePhoto, setSitePhoto] = useState<File | null>(null);
+
+  // Phone numbers are for admins only: the API does not send them to anyone else
+  const showPhones = submitConfig.action === 1 || accessMenuRole(1);
+
+  // Asked when the lead moves to Site Visit Done, not on later updates in that
+  // status. Required for RMs, optional for admins (the API has the same rule).
+  const showSitePhoto =
+    submitConfig.action === 2 &&
+    Number(form.lead_status_id) === SITE_VISIT_DONE &&
+    Number(records?.lead_status_id) !== SITE_VISIT_DONE;
+
+  // Moving the lead back to an earlier status: the remarks must say why
+  const statuses: any[] = useCachedJson("lead-status");
+  const findStatus = (id: any) => statuses.find((item) => item.lead_status_id === Number(id));
+  const isMovingBack =
+    submitConfig.action === 2 &&
+    Number(form.lead_status_id) > 0 &&
+    Number(form.lead_status_id) !== Number(records?.lead_status_id) &&
+    !canMoveStatus(findStatus(records?.lead_status_id), findStatus(form.lead_status_id));
   
   // Populate form when editing
   useEffect(() => {
@@ -97,7 +122,7 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
     setForm({
       slug: records.lead_id,
       lead_id: records.lead_id,
-      customer_name: records.customer_name,
+      customer_name: records.customer_name ?? "",
       mobile_no: records.mobile_no,
       email_id: records.email_id,
       alternate_no: records.alternate_no,
@@ -107,7 +132,10 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
       source_id: records.source_id,
       sub_source_id: records.sub_source_id,
       rm_user_id: records.rm_user_id,
-      lead_status_id: records.lead_status_id,
+      // An RM's dropdown does not list the current status (except Follow Up), so
+      // one must be picked ("0" is the "Select Status" option, which validation rejects).
+      // Admins see every status and keep the current one selected.
+      lead_status_id: accessMenuRole(1) ? records.lead_status_id : "0",
       lead_file_id: records.lead_file_id,
       remarks: records.remarks,
       schedule_date: records.schedule_date_time,
@@ -120,18 +148,16 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
       remind_notes: records.remind_notes || "",
     });
     console.log("Form populated with records:", records);
-    if (records.lead_status_id === 7) {
-      console.log("Lead is closed, setting closeStatus to true");
-      setCloseStatus(true);
-    }
 
     setSubmitConfig((prev) => ({ ...prev, action: 2 }));
   }, [records]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (savingRef.current) return; // a double click must not save twice
 
-    const validation = leadSchema.safeParse({
+    const schema = showPhones ? leadSchema : leadSchema.partial({ mobile_no: true });
+    const validation = schema.safeParse({
       // customer_name: form.customer_name,
       mobile_no: form.mobile_no,
       project_id: form.project_id,
@@ -152,13 +178,13 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
     }
 
     if (submitConfig.action === 2) {
-      if (!form.schedule_date && !["6", "7"].includes(form.lead_status_id)) {
+      if (!form.schedule_date && ![6, 7].includes(Number(form.lead_status_id))) {
         setErrors({ schedule_date: ["Schedule date is required for updating lead"] });
         return;
       }
 
-      if (form.lead_status_id === "7") {
-        if (closeStatus && !form.closed_date) {
+      if (closeStatus) {
+        if (!form.closed_date) {
           setErrors({ closed_date: ["Closed date is required when lead status is Closed"] });
           return;
         }
@@ -167,8 +193,22 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
           return;
         }
       }
-      if (!form.status_remarks) {
-        setErrors({ status_remarks: ["Status remarks is required for updating lead"] });
+      if (!form.status_remarks?.trim()) {
+        setErrors({
+          status_remarks: [
+            isMovingBack
+              ? "Please enter the reason for moving this lead back"
+              : "Status remarks is required for updating lead",
+          ],
+        });
+        return;
+      }
+      if (showSitePhoto && !sitePhoto && !accessMenuRole(1)) {
+        setErrors({ site_photo: ["Site photo is required when lead status is Site Visit Done"] });
+        return;
+      }
+      if (showSitePhoto && sitePhoto && sitePhoto.size > SITE_PHOTO_MAX_MB * 1024 * 1024) {
+        setErrors({ site_photo: [`Site photo must be smaller than ${SITE_PHOTO_MAX_MB} MB`] });
         return;
       }
     }
@@ -176,19 +216,30 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
 
     setErrors({});
 
+    let data: typeof form | FormData = form;
+    if (showSitePhoto && sitePhoto) {
+      data = new FormData();
+      data.append("data", JSON.stringify(form));
+      data.append("site_photo", sitePhoto);
+    }
+
     const payload = {
       action: submitConfig.action,
       method: submitConfig.action === 1 ? "POST" : "PUT",
       endpoint: submitConfig.endpoint,
-      data: form,
+      data,
     };
 
+    savingRef.current = true;
+    setSaving(true);
+    let leaving = false; // stays locked while the leads page opens
     try {
       const response: any = await form_submit_call(payload);
       console.log("API response:", response.success);
       if (response.duplicateLead) {
         toast.success(response.message);
       } else if (response.success && process.env.NEXT_PUBLIC_REFRESH_PAGE === "yes") {
+        leaving = true;
         router.push("/leads");
       }
       else if (response.success && typeof window !== "undefined" && process.env.NEXT_PUBLIC_REFRESH_PAGE === "yes") {
@@ -197,11 +248,17 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
     } catch (err: any) {
       console.error("Submit error:", err);
       toast.error(err?.message || "Failed to submit");
+    } finally {
+      if (!leaving) {
+        savingRef.current = false;
+        setSaving(false);
+      }
     }
   };
 
   const handleReset = () => {
     setForm(initialFormState);
+    setSitePhoto(null);
     setSubmitConfig({ action: 1, endpoint: "lead" });
     setErrors({});
     formRef.current?.reset();
@@ -220,6 +277,9 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
             <div className="card">
               <div className="card-header">
                 Basic Information
+                {submitConfig.action === 2 && records?.lead_number &&
+                  <span className="ms-auto float-end">Lead Number: <strong>{records.lead_number}</strong></span>
+                }
               </div>
               <div className="card-body">
                 <div className="row">
@@ -245,6 +305,7 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                     )}
                   </div>
 
+                  {showPhones && <>
                   <div className="col-md-3 pb-3">
                     <label htmlFor="phone_no" className="form-label">
                       Mobile No
@@ -302,6 +363,7 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                       <p className="text-danger">{errors.alternate_no[0]}</p>
                     )}
                   </div>
+                  </>}
 
                   <div className="col-md-3 pb-3">
                     <label htmlFor="email" className="form-label">
@@ -469,17 +531,17 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                       name="lead_status_id"
                       className="form-select border-white"
                       value={form.lead_status_id}
-                      onChange={(e) =>
-                        setForm({ ...form, lead_status_id: e.target.value })
-                      }
-                      onClick={() => {
-                        setCloseStatus(form.lead_status_id === "7");
+                      onChange={(e) => {
+                        setForm({ ...form, lead_status_id: e.target.value });
+                        // The photo field is emptied when it is hidden
+                        setSitePhoto(null);
                       }}
 
                     >
                       <LeadStatusList
                         name="lead_status_id"
                         from_status_id={submitConfig.action === 2 && !accessMenuRole(1) ? records?.lead_status_id : null}
+                        allow_back={canMoveBackWithReason(getUserSessionData()?.role_id)}
                         doptionion="Select Status"
                       />
                     </select>
@@ -519,6 +581,24 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                           <p className="text-danger">{errors.schedule_date[0]}</p>
                         )}
                       </div>
+                      {showSitePhoto &&
+                        <div className="col-md-6 pb-3">
+                          <label htmlFor="site_photo" className="form-label">
+                            Site Photo {!accessMenuRole(1) && <span className="text-danger">*</span>}
+                          </label>
+                          <input
+                            type="file"
+                            id="site_photo"
+                            name="site_photo"
+                            className="form-control"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={(e) => setSitePhoto(e.target.files?.[0] ?? null)}
+                          />
+                          {errors.site_photo && (
+                            <p className="text-danger">{errors.site_photo[0]}</p>
+                          )}
+                        </div>
+                      }
                       {closeStatus &&
                         <>
                           <div className="col-sm-6 ol-6">
@@ -573,7 +653,9 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                         </>
                       }
                       <div className="col-sm-6 ol-6">
-                        <label htmlFor="remarks" className="form-label">Status Remarks</label>
+                        <label htmlFor="status_remarks" className="form-label">
+                          {isMovingBack ? "Reason for Moving Back" : "Status Remarks"}
+                        </label>
                         <textarea
                           className="form-control"
                           id="status_remarks"
@@ -590,8 +672,8 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                   }
                 </div>
                 <div className="custom-btn-box form-actions">
-                  <button type="submit" className="btn btn-primary btn-sm">
-                    {submitConfig.action === 1 ? "Submit" : "Update"}
+                  <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+                    {saving ? "Saving..." : submitConfig.action === 1 ? "Submit" : "Update"}
                   </button>
                   <button
                     type="button"

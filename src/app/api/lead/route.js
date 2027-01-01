@@ -1,9 +1,12 @@
 import { email } from 'zod';
 import prisma from '../../../../lib/prisma';
 import { getSessionFromToken, requireLogin, internalHeaders } from "../session";
+import { createLead, isLeadNumber } from "../lead-number";
+import { leadSearchWhere } from "./lead-search";
 import { LEAD_LIST_ORDER } from "./list-order";
-import { denyLeads, denyOtherUser, getAllowedUserIds } from "../lead-access";
+import { canSeePhones, denyLeads, denyOtherUser, getAllowedUserIds, withoutPhones } from "../lead-access";
 import { denyBackwardStatus } from "../lead-status-rule";
+import { denyMissingSitePhoto, readLeadRequest, saveLeadWithPhoto, storeSitePhoto } from "../site-photo";
 
 /*
 INSERT INTO `lead_file` (`lead_file_id`, `lead_file_name`, `file_path`, `created_at`, `created_by`, `modified_at`, `modified_by`, `company_id`, `flag`) VALUES (NULL, 'Manual', '/', NULL, NULL, NULL, NULL, '0', '0');
@@ -34,7 +37,7 @@ export async function GET(request) {
     let dd_totalLeadsToday = searchParams.get('dd_totalLeadsToday');
     let dd_svd = searchParams.get('dd_svd');
     let dd_closure = searchParams.get('dd_closure');
-    let search = searchParams.get('search') || "";
+    let search = (searchParams.get('search') || "").trim();
     const notYours = await denyOtherUser(assigned_to);
     if (notYours) return notYours;
     const allowedUserIds = await getAllowedUserIds();
@@ -55,7 +58,7 @@ export async function GET(request) {
       if (finalData[0] && dataItems2.length > 0) {
         finalData[0].view_data = dataItems2[0];
       }
-      return Response.json(finalData);
+      return Response.json(withoutPhones(finalData));
     }
     if (view == "1") {
       let vwhere = {
@@ -65,16 +68,12 @@ export async function GET(request) {
       vwhere.AND.push({ flag: 0 });
       if (lead_status_id) {
         vwhere.AND.push({ status_id: parseInt(lead_status_id) });
-      } else {
+      } else if (!isLeadNumber(search)) {
+        // Dead and Closed leads are hidden, unless one is looked up by its number
         vwhere.AND.push({ status_id: { notIn: [6, 7] } });
       }
       if (search) {
-        vwhere.AND.push({
-          OR: [
-            { customer_name: { contains: search } },
-            { mobile_no: { contains: search } }
-          ]
-        });
+        vwhere.AND.push(leadSearchWhere(search));
       }
       if (due_filter === "1") {
         todayStart.setHours(0, 0, 0, 0);
@@ -230,7 +229,7 @@ export async function GET(request) {
           where: vwhere
         }),
       ]);
-      return Response.json({ data: dataItems, dashboard: dashboardQry, total: totalCount });
+      return Response.json({ data: withoutPhones(dataItems), dashboard: dashboardQry, total: totalCount });
     }
 
     const [dataItems, totalCount] = await Promise.all([
@@ -251,7 +250,7 @@ export async function GET(request) {
         }
       }),
     ]);
-    return Response.json({ data: dataItems, dashboard: dashboardQry, total: totalCount });
+    return Response.json({ data: withoutPhones(dataItems), dashboard: dashboardQry, total: totalCount });
   } catch (error) {
     console.error('Error fetching leads:', error);
     return Response.json({ success: false, message: error.message }, { status: 500 });
@@ -282,25 +281,23 @@ export async function POST(request) {
         { status: 400 }
       );
     }*/
-    const newlead = await prisma.lead.create({
-      data: {
-        created_at: new Date(),
-        schedule_date: new Date(),
-        created_by: token?.user_id || null,
-        customer_name: req.customer_name,
-        mobile_no: req.mobile_no,
-        email_id: req.email_id ? req.email_id : null,
-        alternate_no: req.alternate_no ? req.alternate_no : null,
-        whatsapp_no: req.whatsapp_no ? req.whatsapp_no : null,
-        alternate_email: req.alternate_email ? req.alternate_email : null,
-        project_id: parseInt(req.project_id),
-        source_id: parseInt(req.source_id),
-        sub_source_id: parseInt(req.sub_source_id),
-        rm_user_id: parseInt(req.rm_user_id),
-        lead_status_id: parseInt(req.lead_status_id),
-        lead_file_id: parseInt(1),
-        remarks: req.remarks
-      }
+    const newlead = await createLead({
+      created_at: new Date(),
+      schedule_date: new Date(),
+      created_by: token?.user_id || null,
+      customer_name: req.customer_name,
+      mobile_no: req.mobile_no,
+      email_id: req.email_id ? req.email_id : null,
+      alternate_no: req.alternate_no ? req.alternate_no : null,
+      whatsapp_no: req.whatsapp_no ? req.whatsapp_no : null,
+      alternate_email: req.alternate_email ? req.alternate_email : null,
+      project_id: parseInt(req.project_id),
+      source_id: parseInt(req.source_id),
+      sub_source_id: parseInt(req.sub_source_id),
+      rm_user_id: parseInt(req.rm_user_id),
+      lead_status_id: parseInt(req.lead_status_id),
+      lead_file_id: parseInt(1),
+      remarks: req.remarks
     });
     if (newlead) {
       await prisma.lead_status_entry.create({
@@ -337,7 +334,7 @@ export async function POST(request) {
     return Response.json({
       success: true,
       message: "Lead created successfully.",
-      lead: newlead
+      lead: withoutPhones(newlead)
     });
   } catch (error) {
     console.error('Error creating lead:', error);
@@ -350,12 +347,14 @@ export async function PUT(request) {
   if (denied) return denied;
   const token = getSessionFromToken();
   try {
-    const req = await request.json();
+    const { req, photo } = await readLeadRequest(request);
     const id = req.slug;
     const hidden = await denyLeads([id]);
     if (hidden) return hidden;
-    const backward = await denyBackwardStatus([id], req.lead_status_id);
+    const backward = await denyBackwardStatus([id], req.lead_status_id, req.status_remarks);
     if (backward) return backward;
+    const noPhoto = await denyMissingSitePhoto([id], req.lead_status_id, photo);
+    if (noPhoto) return noPhoto;
     /*const duplicateLead = await prisma.lead.findFirst({
       where: {
         mobile_no: req.mobile_no,
@@ -388,15 +387,19 @@ export async function PUT(request) {
     const beforeLeadData = await prisma.lead.findUnique({
       where: { lead_id: id }
     });
-    const updatedlead = await prisma.lead.update({
+    const sitePhoto = photo ? await storeSitePhoto(photo, id, token?.user_id) : null;
+    if (sitePhoto?.denied) return sitePhoto.denied;
+    // Who cannot see the phone numbers cannot change them either (undefined = keep)
+    const phones = canSeePhones() ? req : {};
+    const leadUpdate = prisma.lead.update({
       where: { lead_id: id },
       data: {
         modified_at: new Date(),
         customer_name: req.customer_name,
-        mobile_no: req.mobile_no,
+        mobile_no: phones.mobile_no,
         email_id: req.email_id,
-        alternate_no: req.alternate_no,
-        whatsapp_no: req.whatsapp_no,
+        alternate_no: phones.alternate_no,
+        whatsapp_no: phones.whatsapp_no,
         alternate_email: req.alternate_email,
         project_id: parseInt(req.project_id),
         source_id: parseInt(req.source_id),
@@ -411,6 +414,7 @@ export async function PUT(request) {
         revenue: req?.revenue ? parseFloat(req?.revenue) : 0
       }
     });
+    const updatedlead = await saveLeadWithPhoto(leadUpdate, sitePhoto);
     if (updatedlead) {
       await prisma.lead_status_entry.create({
         data: {
@@ -445,7 +449,7 @@ export async function PUT(request) {
     return Response.json({
       success: true,
       message: "Lead updated successfully.",
-      lead: updatedlead
+      lead: withoutPhones(updatedlead)
     });
   } catch (error) {
     console.error('Error updating lead:', error);
@@ -467,7 +471,7 @@ export async function DELETE(request) {
       where: { lead_id: id },
       data: { flag: 1, modified_by: token?.user_id || null, modified_at: new Date() }
     });
-    return Response.json(deletedlead);
+    return Response.json(withoutPhones(deletedlead));
   } catch (error) {
     console.error('Error deleting lead:', error);
     return Response.json({ success: false, message: error.message }, { status: 500 });
