@@ -72,10 +72,7 @@ const LeadRow = React.memo(function LeadRow({ data, isAdmin, onEdit, onSelect, o
           );
         })()}
       </td>
-      <td
-        onClick={onEdit}
-        data-lead-id={data.lead_id}
-      >{data.mobile_no}</td>
+      
       <td title={data.project_name}
         onClick={onEdit}
         data-lead-id={data.lead_id}
@@ -148,6 +145,11 @@ const LeadRow = React.memo(function LeadRow({ data, isAdmin, onEdit, onSelect, o
         </div>
       </td>
       {isAdmin &&
+      <>
+      <td
+        onClick={onEdit}
+        data-lead-id={data.lead_id}
+      >{data.mobile_no}</td>
         <td title={data.sub_source_name}>
           {(() => {
             const breakIndex = data.sub_source_name?.indexOf(' ', 10);
@@ -163,6 +165,7 @@ const LeadRow = React.memo(function LeadRow({ data, isAdmin, onEdit, onSelect, o
             );
           })()}
         </td>
+        </>
       }
 
 
@@ -563,13 +566,12 @@ const LeadsTable = (props: any) => {
                 >
                   <LeadStatusList
                     name="lead_status_id"
-                    selected_options={form.lead_status_id}
                     doptionion="All Status"
                   />
                 </select>
               </div>
               <div>
-                <UserList form={form} setForm={setForm} doptionion="All Users"  />
+                <UserList form={form} setForm={setForm} doptionion="All Users" />
                 <input type="hidden"
                   onChange={(e) => {
                     const value = e.target.value;
@@ -685,17 +687,18 @@ const LeadsTable = (props: any) => {
                       </th>
                     }
                     <th onClick={() => sortColumn("customer_name")}>Lead Name</th>
-                    <th onClick={() => sortColumn("mobile_no")}>Contact</th>
                     <th onClick={() => sortColumn("project_name")}>Project</th>
                     <th>Actions</th>
                     <th onClick={() => sortColumn("status")}>Status & Schedule Date</th>
                     <th onClick={() => sortColumn("assigned_to")}>Assigned To </th>
                     <th onClick={() => sortColumn("created_at")}>Created At </th>
-
                     {isAdmin &&
-                      <th onClick={() => sortColumn("sub_source_name")}>Source</th>
+                      <>
+                        <th onClick={() => sortColumn("mobile_no")}>Contact</th>
+                        <th onClick={() => sortColumn("sub_source_name")}>Source</th>
+                        
+                      </>
                     }
-
                   </tr>
                 </thead>
                 <tbody>

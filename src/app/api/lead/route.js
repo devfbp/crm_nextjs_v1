@@ -3,6 +3,7 @@ import prisma from '../../../../lib/prisma';
 import { getSessionFromToken, requireLogin, internalHeaders } from "../session";
 import { LEAD_LIST_ORDER } from "./list-order";
 import { denyLeads, denyOtherUser, getAllowedUserIds } from "../lead-access";
+import { denyBackwardStatus } from "../lead-status-rule";
 
 /*
 INSERT INTO `lead_file` (`lead_file_id`, `lead_file_name`, `file_path`, `created_at`, `created_by`, `modified_at`, `modified_by`, `company_id`, `flag`) VALUES (NULL, 'Manual', '/', NULL, NULL, NULL, NULL, '0', '0');
@@ -353,6 +354,8 @@ export async function PUT(request) {
     const id = req.slug;
     const hidden = await denyLeads([id]);
     if (hidden) return hidden;
+    const backward = await denyBackwardStatus([id], req.lead_status_id);
+    if (backward) return backward;
     /*const duplicateLead = await prisma.lead.findFirst({
       where: {
         mobile_no: req.mobile_no,

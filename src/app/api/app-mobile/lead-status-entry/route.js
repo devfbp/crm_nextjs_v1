@@ -2,6 +2,7 @@ import { email } from 'zod';
 import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken, requireLogin } from "../../session";
 import { denyLeads } from "../../lead-access";
+import { denyBackwardStatus } from "../../lead-status-rule";
 
 
 export async function POST(request) {
@@ -13,6 +14,8 @@ export async function POST(request) {
     const id = req.slug;
     const hidden = await denyLeads([id]);
     if (hidden) return hidden;
+    const backward = await denyBackwardStatus([id], req.lead_status_id);
+    if (backward) return backward;
     // const duplicateLead = await prisma.lead.findFirst({
     //   where: {
     //     mobile_no: req.mobile_no,

@@ -1,6 +1,7 @@
 import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken, requireLogin } from "../../session";
 import { denyLeads } from "../../lead-access";
+import { denyBackwardStatus } from "../../lead-status-rule";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,8 @@ export async function PUT(request) {
 
     const hidden = await denyLeads(lead_ids.map((item) => item?.lead_id));
     if (hidden) return hidden;
+    const backward = await denyBackwardStatus(lead_ids.map((item) => item?.lead_id), lead_status_id);
+    if (backward) return backward;
 
     const parsedStatusId = parseInt(lead_status_id);
 

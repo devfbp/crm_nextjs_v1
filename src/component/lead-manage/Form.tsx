@@ -479,7 +479,7 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                     >
                       <LeadStatusList
                         name="lead_status_id"
-                        selected_options={form.lead_status_id}
+                        from_status_id={submitConfig.action === 2 && !accessMenuRole(1) ? records?.lead_status_id : null}
                         doptionion="Select Status"
                       />
                     </select>
