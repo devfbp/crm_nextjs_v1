@@ -303,6 +303,40 @@ model lead_docs {
   flag          Int       @default(0)
 }
 
+model lead_possible_status {
+  lead_possible_status_id Int       @id @default(autoincrement())
+  from_status_id          Int
+  to_status_id            Int
+  no_of_time              Int       @default(0)
+  permission_need         Int       @default(0)
+  created_at              DateTime? @db.DateTime(0)
+  created_by              Int?
+  modified_at             DateTime? @db.DateTime(0)
+  modified_by             Int?
+  company_id              Int       @default(0)
+  flag                    Int       @default(0)
+
+  @@unique([from_status_id, to_status_id, company_id], map: "uq_possible_status")
+}
+
+model lead_status_request {
+  lead_status_request_id Int       @id @default(autoincrement())
+  lead_id                Int
+  from_status_id         Int
+  to_status_id           Int
+  manager_id             Int
+  remarks                String?   @db.Text
+  created_at             DateTime? @db.DateTime(0)
+  created_by             Int?
+  modified_at            DateTime? @db.DateTime(0)
+  modified_by            Int?
+  company_id             Int       @default(0)
+  flag                   Int       @default(0)
+
+  @@index([lead_id, flag], map: "idx_lsr_lead")
+  @@index([manager_id, flag], map: "idx_lsr_manager")
+}
+
 view lead_status_entry_view {
   lead_entry_id      Int       @default(0)
   lead_id            Int       @default(0)

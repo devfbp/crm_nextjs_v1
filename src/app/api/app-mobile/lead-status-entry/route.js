@@ -2,7 +2,7 @@ import { email } from 'zod';
 import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken, requireLogin } from "../../session";
 import { denyLeads } from "../../lead-access";
-import { denyStatusChange } from "../../lead-status-rule";
+import { closeStatusRequest, denyStatusChange } from "../../lead-status-rule";
 import { denyMissingSitePhotoInApp, readLeadRequest, saveLeadWithPhoto, storeSitePhoto } from "../../site-photo";
 
 
@@ -68,6 +68,7 @@ export async function POST(request) {
           remarks: req.status_remarks ? req.status_remarks + " - App" : "Status Updated in App"
         },
       });
+      await closeStatusRequest(updatedlead.lead_id, beforeLeadData?.lead_status_id, updatedlead.lead_status_id);
     }
     return Response.json({
       success: true,

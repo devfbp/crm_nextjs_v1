@@ -1,7 +1,7 @@
 import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken } from "../../session";
 import { LEAD_LIST_ORDER } from "../list-order";
-import { withoutPhones } from "../../lead-access";
+import { getLeadScope, withoutPhones } from "../../lead-access";
 import { isLeadNumber } from "../../lead-number";
 import { leadSearchWhere } from "../lead-search";
 import { getCardWhere, getTeamUserIds, isDashboardCard } from "../dashboard-card";
@@ -78,7 +78,7 @@ export async function POST(request) {
     // Admins (role_id <= 2) see all leads; other users only see leads assigned to them or their team members
     const isAdmin = token.role_id <= 2;
     const allowedUserIds = await getTeamUserIds(token);
-    const userScope = isAdmin ? {} : { rm_user_id: { in: allowedUserIds } };
+    const userScope = await getLeadScope();
 
     if (assigned_to && !isAdmin && !allowedUserIds.includes(parseInt(assigned_to))) {
       return Response.json({ success: false, message: 'Forbidden' }, { status: 403 });

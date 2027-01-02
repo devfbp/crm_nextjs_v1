@@ -14,7 +14,7 @@ import { form_submit_call, displayDate, parseDate } from "../utils/common-client
 import LastLeadEntry from "./LastLeadEntry";
 import { accessMenuRole, getUserSessionData } from "../utils/common";
 import { useCachedJson } from "../utils/api-cache";
-import { canMoveBackWithReason, MAX_FOLLOW_UP_REPEATS, movesBack, SITE_PHOTO_MAX_MB, SITE_VISIT_DONE } from "../utils/lead-status-flow";
+import { canMoveBackWithReason, movesBack, SITE_PHOTO_MAX_MB, SITE_VISIT_DONE } from "../utils/lead-status-flow";
 import LeadHistory from "./LeadHistory";
 import Link from "next/link";
 import "./Leads.scss";
@@ -37,7 +37,8 @@ interface InputFormProps {
     sub_source_id: any,
     rm_user_id: any,
     lead_status_id: any,
-    follow_up_repeats?: number, // only sent to an RM, for a lead in Follow Up
+    next_statuses?: { lead_status_id: number, permission_need: boolean, no_of_time: number, used: number, allowed: boolean }[], // only sent to an RM
+    status_request?: { to_status_id: number, remarks: string, requested_by: string, manager_name: string } | null, // waiting for the manager
     lead_file_id: string,
     remarks: string,
     schedule_date: any,
@@ -106,6 +107,13 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
     submitConfig.action === 2 &&
     Number(form.lead_status_id) === SITE_VISIT_DONE &&
     Number(records?.lead_status_id) !== SITE_VISIT_DONE;
+
+  const isManager = canMoveBackWithReason(getUserSessionData()?.role_id);
+  // Not saved now: the RM's manager is asked to do it
+  const needsPermission = Boolean(
+    records?.next_statuses?.find((item) => item.lead_status_id === Number(form.lead_status_id))?.permission_need
+  );
+  const request = records?.status_request;
 
   // Moving the lead back to an earlier status: the remarks must say why
   const statuses: any[] = useCachedJson("lead-status");
@@ -504,6 +512,17 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
               </div>
               <div className="card-body">
                 <div className="row">
+                  {request &&
+                    <div className="col-12">
+                      <div className="alert alert-warning p-2" id="status_request">
+                        <strong>{request.requested_by}</strong> asked for <strong>{findStatus(request.to_status_id)?.lead_status_name}</strong>: {request.remarks}
+                        <br />
+                        {isManager || accessMenuRole(1)
+                          ? `To approve, select ${findStatus(request.to_status_id)?.lead_status_name ?? ""}. To refuse, save any other status with your remarks.`
+                          : `Waiting for ${request.manager_name}.`}
+                      </div>
+                    </div>
+                  }
                   <div className="col-md-6 pb-3">
                     <label htmlFor="rm_user_id" className="form-label">
                       RM
@@ -538,16 +557,20 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                       <LeadStatusList
                         name="lead_status_id"
                         from_status_id={submitConfig.action === 2 && !accessMenuRole(1) ? records?.lead_status_id : null}
-                        allow_back={canMoveBackWithReason(getUserSessionData()?.role_id)}
-                        follow_up_repeats={records?.follow_up_repeats}
+                        allow_back={isManager}
+                        allow_same={Boolean(request)}
+                        next_statuses={records?.next_statuses}
                         doptionion="Select Status"
                       />
                     </select>
-                    {records?.follow_up_repeats !== undefined &&
-                      <small className="text-muted">
-                        {records.follow_up_repeats < MAX_FOLLOW_UP_REPEATS
-                          ? `Follow Up repeated ${records.follow_up_repeats} of ${MAX_FOLLOW_UP_REPEATS} times`
-                          : `Follow Up can be repeated only ${MAX_FOLLOW_UP_REPEATS} times. The next step is Site Visit Fixed.`}
+                    {records?.next_statuses?.filter((item) => item.no_of_time > 0).map((item) => (
+                      <small className="text-muted d-block" key={item.lead_status_id}>
+                        {findStatus(item.lead_status_id)?.lead_status_name} used {Math.min(item.used, item.no_of_time)} of {item.no_of_time} times
+                      </small>
+                    ))}
+                    {needsPermission &&
+                      <small className="text-warning d-block">
+                        Your manager will get an email to review this lead. The status does not change until then.
                       </small>
                     }
                     {errors.lead_status_id && (
@@ -659,7 +682,7 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                       }
                       <div className="col-sm-6 ol-6">
                         <label htmlFor="status_remarks" className="form-label">
-                          {isMovingBack ? "Reason for Moving Back" : "Status Remarks"}
+                          {isMovingBack ? "Reason for Moving Back" : needsPermission ? "Reason" : "Status Remarks"}
                         </label>
                         <textarea
                           className="form-control"

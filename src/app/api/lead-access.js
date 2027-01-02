@@ -27,13 +27,28 @@ export function withoutPhones(leads) {
   return lead;
 }
 
-export async function canAccessLeads(leadIds) {
+// The same as a filter on leads. A manager who was asked for permission for a lead
+// can open it until it is decided, also when the RM is not in their team.
+export async function getLeadScope() {
   const allowed = await getAllowedUserIds();
-  if (!allowed) return true;
+  if (!allowed) return {};
+  const own = { rm_user_id: { in: allowed } };
+  const session = getSessionFromToken();
+  if (session.role_id !== 3) return own;
+  const requests = await prisma.lead_status_request.findMany({
+    where: { manager_id: session.user_id, flag: 0 },
+    select: { lead_id: true },
+  });
+  if (requests.length === 0) return own;
+  return { OR: [own, { lead_id: { in: requests.map((request) => request.lead_id) } }] };
+}
+
+export async function canAccessLeads(leadIds) {
+  if (getSessionFromToken().role_id <= 2) return true;
   const ids = [...new Set(leadIds.map((id) => parseInt(id)))];
   if (ids.some(Number.isNaN)) return false;
   const visible = await prisma.lead.count({
-    where: { lead_id: { in: ids }, rm_user_id: { in: allowed } },
+    where: { lead_id: { in: ids }, ...(await getLeadScope()) },
   });
   return visible === ids.length;
 }

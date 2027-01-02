@@ -4,8 +4,9 @@ import { getSessionFromToken, requireLogin, internalHeaders } from "../session";
 import { createLead, isLeadNumber } from "../lead-number";
 import { leadSearchWhere } from "./lead-search";
 import { LEAD_LIST_ORDER } from "./list-order";
-import { canSeePhones, denyLeads, denyOtherUser, getAllowedUserIds, withoutPhones } from "../lead-access";
-import { denyStatusChange, getFollowUpRepeats } from "../lead-status-rule";
+import { canSeePhones, denyLeads, denyOtherUser, getAllowedUserIds, getLeadScope, withoutPhones } from "../lead-access";
+import { closeStatusRequest, denyStatusChange, getNextStatuses } from "../lead-status-rule";
+import { getStatusRequest } from "../lead-status-request";
 import { denyMissingSitePhoto, readLeadRequest, saveLeadWithPhoto, storeSitePhoto } from "../site-photo";
 
 /*
@@ -44,13 +45,14 @@ export async function GET(request) {
     const userScope = allowedUserIds ? { rm_user_id: { in: allowedUserIds } } : {};
     if (id) {
       // Lead edit page: both lookups in parallel
+      const leadScope = await getLeadScope();
       const [dataItem, dataItems2] = await Promise.all([
         prisma.lead.findMany({
-          where: { lead_id: id, ...userScope },
+          where: { lead_id: id, ...leadScope },
           orderBy: { modified_at: 'asc' }
         }),
         prisma.leads_view.findMany({
-          where: { lead_id: id, ...userScope },
+          where: { lead_id: id, ...leadScope },
           orderBy: { modified_at: 'asc' }
         }),
       ]);
@@ -59,7 +61,10 @@ export async function GET(request) {
         finalData[0].view_data = dataItems2[0];
       }
       if (finalData[0]) {
-        finalData[0].follow_up_repeats = await getFollowUpRepeats(finalData[0]);
+        [finalData[0].next_statuses, finalData[0].status_request] = await Promise.all([
+          getNextStatuses(finalData[0]),
+          getStatusRequest(finalData[0]),
+        ]);
       }
       // The lead form shows the phone numbers to everyone who may open the lead
       return Response.json(finalData);
@@ -432,6 +437,7 @@ export async function PUT(request) {
           remarks: req.status_remarks ? req.status_remarks : "Status Updated"
         },
       });
+      await closeStatusRequest(updatedlead.lead_id, beforeLeadData?.lead_status_id, updatedlead.lead_status_id);
     }
     if (updatedlead) {
       //await sendEmailNotification(updatedlead);

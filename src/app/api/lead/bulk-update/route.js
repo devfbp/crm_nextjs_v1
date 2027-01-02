@@ -1,7 +1,7 @@
 import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken, requireLogin } from "../../session";
 import { denyLeads, withoutPhones } from "../../lead-access";
-import { denyStatusChange } from "../../lead-status-rule";
+import { closeStatusRequest, denyStatusChange } from "../../lead-status-rule";
 import { denyMissingSitePhoto } from "../../site-photo";
 
 export const dynamic = "force-dynamic";
@@ -83,6 +83,7 @@ export async function PUT(request) {
               remarks: status_remarks || "Status Updated"
             }
           });
+          await closeStatusRequest(leadId, beforeStatusId, afterStatusId);
         }
 
         return updatedLead;

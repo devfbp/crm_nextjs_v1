@@ -4,8 +4,8 @@ import { getSessionFromToken, requireLogin, internalHeaders } from "../../sessio
 import { createLead, isLeadNumber } from "../../lead-number";
 import { leadSearchWhere } from "../../lead/lead-search";
 import { LEAD_LIST_ORDER } from "../../lead/list-order";
-import { denyLeads, denyOtherUser, getAllowedUserIds } from "../../lead-access";
-import { denyStatusChange } from "../../lead-status-rule";
+import { denyLeads, denyOtherUser, getAllowedUserIds, getLeadScope } from "../../lead-access";
+import { closeStatusRequest, denyStatusChange } from "../../lead-status-rule";
 import { denyMissingSitePhotoInApp, readLeadRequest, saveLeadWithPhoto, storeSitePhoto } from "../../site-photo";
 
 /*
@@ -46,7 +46,7 @@ export async function GET(request) {
       const dataItem = await prisma.leads_view.findFirst({
         where: {
           lead_id: id,
-          ...userScope
+          ...(await getLeadScope())
         }
       });
       if (!dataItem) {
@@ -377,6 +377,7 @@ export async function PUT(request) {
           remarks: req.status_remarks ? req.status_remarks : "Status Updated"
         },
       });
+      await closeStatusRequest(updatedlead.lead_id, beforeLeadData?.lead_status_id, updatedlead.lead_status_id);
     }
     if (updatedlead && req.send_email) {
       // console.log("Sending email notification for lead update...");
