@@ -5,7 +5,7 @@ import { createLead, isLeadNumber } from "../lead-number";
 import { leadSearchWhere } from "./lead-search";
 import { LEAD_LIST_ORDER } from "./list-order";
 import { canSeePhones, denyLeads, denyOtherUser, getAllowedUserIds, withoutPhones } from "../lead-access";
-import { denyBackwardStatus } from "../lead-status-rule";
+import { denyStatusChange, getFollowUpRepeats } from "../lead-status-rule";
 import { denyMissingSitePhoto, readLeadRequest, saveLeadWithPhoto, storeSitePhoto } from "../site-photo";
 
 /*
@@ -58,7 +58,11 @@ export async function GET(request) {
       if (finalData[0] && dataItems2.length > 0) {
         finalData[0].view_data = dataItems2[0];
       }
-      return Response.json(withoutPhones(finalData));
+      if (finalData[0]) {
+        finalData[0].follow_up_repeats = await getFollowUpRepeats(finalData[0]);
+      }
+      // The lead form shows the phone numbers to everyone who may open the lead
+      return Response.json(finalData);
     }
     if (view == "1") {
       let vwhere = {
@@ -351,8 +355,8 @@ export async function PUT(request) {
     const id = req.slug;
     const hidden = await denyLeads([id]);
     if (hidden) return hidden;
-    const backward = await denyBackwardStatus([id], req.lead_status_id, req.status_remarks);
-    if (backward) return backward;
+    const notAllowed = await denyStatusChange([id], req.lead_status_id, req.status_remarks);
+    if (notAllowed) return notAllowed;
     const noPhoto = await denyMissingSitePhoto([id], req.lead_status_id, photo);
     if (noPhoto) return noPhoto;
     /*const duplicateLead = await prisma.lead.findFirst({
@@ -389,7 +393,7 @@ export async function PUT(request) {
     });
     const sitePhoto = photo ? await storeSitePhoto(photo, id, token?.user_id) : null;
     if (sitePhoto?.denied) return sitePhoto.denied;
-    // Who cannot see the phone numbers cannot change them either (undefined = keep)
+    // Everyone sees the phone numbers in the form, only admins change them (undefined = keep)
     const phones = canSeePhones() ? req : {};
     const leadUpdate = prisma.lead.update({
       where: { lead_id: id },

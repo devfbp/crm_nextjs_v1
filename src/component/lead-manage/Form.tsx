@@ -14,7 +14,7 @@ import { form_submit_call, displayDate, parseDate } from "../utils/common-client
 import LastLeadEntry from "./LastLeadEntry";
 import { accessMenuRole, getUserSessionData } from "../utils/common";
 import { useCachedJson } from "../utils/api-cache";
-import { canMoveBackWithReason, canMoveStatus, SITE_PHOTO_MAX_MB, SITE_VISIT_DONE } from "../utils/lead-status-flow";
+import { canMoveBackWithReason, MAX_FOLLOW_UP_REPEATS, movesBack, SITE_PHOTO_MAX_MB, SITE_VISIT_DONE } from "../utils/lead-status-flow";
 import LeadHistory from "./LeadHistory";
 import Link from "next/link";
 import "./Leads.scss";
@@ -37,6 +37,7 @@ interface InputFormProps {
     sub_source_id: any,
     rm_user_id: any,
     lead_status_id: any,
+    follow_up_repeats?: number, // only sent to an RM, for a lead in Follow Up
     lead_file_id: string,
     remarks: string,
     schedule_date: any,
@@ -96,8 +97,8 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
   const closeStatus = Number(form.lead_status_id) === 7; // Closed: asks for date and revenue
   const [sitePhoto, setSitePhoto] = useState<File | null>(null);
 
-  // Phone numbers are for admins only: the API does not send them to anyone else
-  const showPhones = true; //submitConfig.action === 1 || accessMenuRole(1);
+  // Everyone sees the phone numbers, but on a saved lead only admins can edit them
+  const canEditPhones = submitConfig.action === 1 || accessMenuRole(1);
 
   // Asked when the lead moves to Site Visit Done, not on later updates in that
   // status. Required for RMs, optional for admins (the API has the same rule).
@@ -111,9 +112,7 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
   const findStatus = (id: any) => statuses.find((item) => item.lead_status_id === Number(id));
   const isMovingBack =
     submitConfig.action === 2 &&
-    Number(form.lead_status_id) > 0 &&
-    Number(form.lead_status_id) !== Number(records?.lead_status_id) &&
-    !canMoveStatus(findStatus(records?.lead_status_id), findStatus(form.lead_status_id));
+    movesBack(findStatus(records?.lead_status_id), findStatus(form.lead_status_id));
   
   // Populate form when editing
   useEffect(() => {
@@ -156,7 +155,7 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
     e.preventDefault();
     if (savingRef.current) return; // a double click must not save twice
 
-    const schema = showPhones ? leadSchema : leadSchema.partial({ mobile_no: true });
+    const schema = canEditPhones ? leadSchema : leadSchema.omit({ mobile_no: true });
     const validation = schema.safeParse({
       // customer_name: form.customer_name,
       mobile_no: form.mobile_no,
@@ -305,7 +304,6 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                     )}
                   </div>
 
-                  {showPhones && <>
                   <div className="col-md-3 pb-3">
                     <label htmlFor="phone_no" className="form-label">
                       Mobile No
@@ -363,7 +361,6 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                       <p className="text-danger">{errors.alternate_no[0]}</p>
                     )}
                   </div>
-                  </>}
 
                   <div className="col-md-3 pb-3">
                     <label htmlFor="email" className="form-label">
@@ -542,9 +539,17 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
                         name="lead_status_id"
                         from_status_id={submitConfig.action === 2 && !accessMenuRole(1) ? records?.lead_status_id : null}
                         allow_back={canMoveBackWithReason(getUserSessionData()?.role_id)}
+                        follow_up_repeats={records?.follow_up_repeats}
                         doptionion="Select Status"
                       />
                     </select>
+                    {records?.follow_up_repeats !== undefined &&
+                      <small className="text-muted">
+                        {records.follow_up_repeats < MAX_FOLLOW_UP_REPEATS
+                          ? `Follow Up repeated ${records.follow_up_repeats} of ${MAX_FOLLOW_UP_REPEATS} times`
+                          : `Follow Up can be repeated only ${MAX_FOLLOW_UP_REPEATS} times. The next step is Site Visit Fixed.`}
+                      </small>
+                    }
                     {errors.lead_status_id && (
                       <p className="text-danger">{errors.lead_status_id[0]}</p>
                     )}

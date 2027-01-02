@@ -1,7 +1,7 @@
 import prisma from '../../../../../lib/prisma';
 import { getSessionFromToken, requireLogin } from "../../session";
 import { denyLeads, withoutPhones } from "../../lead-access";
-import { denyBackwardStatus } from "../../lead-status-rule";
+import { denyStatusChange } from "../../lead-status-rule";
 import { denyMissingSitePhoto } from "../../site-photo";
 
 export const dynamic = "force-dynamic";
@@ -32,8 +32,8 @@ export async function PUT(request) {
 
     const hidden = await denyLeads(lead_ids.map((item) => item?.lead_id));
     if (hidden) return hidden;
-    const backward = await denyBackwardStatus(lead_ids.map((item) => item?.lead_id), lead_status_id, status_remarks);
-    if (backward) return backward;
+    const notAllowed = await denyStatusChange(lead_ids.map((item) => item?.lead_id), lead_status_id, status_remarks);
+    if (notAllowed) return notAllowed;
     const noPhoto = await denyMissingSitePhoto(lead_ids.map((item) => item?.lead_id), lead_status_id, null);
     if (noPhoto) return noPhoto;
 

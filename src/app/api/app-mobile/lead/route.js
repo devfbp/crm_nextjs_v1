@@ -5,7 +5,7 @@ import { createLead, isLeadNumber } from "../../lead-number";
 import { leadSearchWhere } from "../../lead/lead-search";
 import { LEAD_LIST_ORDER } from "../../lead/list-order";
 import { denyLeads, denyOtherUser, getAllowedUserIds } from "../../lead-access";
-import { denyBackwardStatus } from "../../lead-status-rule";
+import { denyStatusChange } from "../../lead-status-rule";
 import { denyMissingSitePhotoInApp, readLeadRequest, saveLeadWithPhoto, storeSitePhoto } from "../../site-photo";
 
 /*
@@ -320,8 +320,8 @@ export async function PUT(request) {
     const id = req.slug;
     const hidden = await denyLeads([id]);
     if (hidden) return hidden;
-    const backward = await denyBackwardStatus([id], req.lead_status_id, req.status_remarks);
-    if (backward) return backward;
+    const notAllowed = await denyStatusChange([id], req.lead_status_id, req.status_remarks);
+    if (notAllowed) return notAllowed;
     const noPhoto = await denyMissingSitePhotoInApp([id], req.lead_status_id, photo);
     if (noPhoto) return noPhoto;
     const duplicateLead = await prisma.lead.findFirst({

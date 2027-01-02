@@ -1,14 +1,23 @@
 export const FOLLOW_UP = 3;
 export const SITE_VISIT_DONE = 5;
 export const SITE_PHOTO_MAX_MB = 10;
+export const MAX_FOLLOW_UP_REPEATS = 5;
 
-// The order a lead moves through. Shared by the status dropdown and the APIs.
-//
-//   New / Data Calling > In process > Follow Up > Site Visit Fixed
-//     > Site Visit Done > Closed / Dead
-//
-// Steps can be skipped (a new lead can go straight to Dead), but only an admin
-// can move a lead back or sideways, or a manager who gives a reason.
+// What an RM can change each status to: one step at a time. Shared by the status
+// dropdown and the APIs. Admins can choose any status, and so can a manager, who
+// must give a reason to move a lead back.
+const RM_NEXT_STATUS_IDS = {
+  1: [2], // New > In process
+  2: [FOLLOW_UP], // In process > Follow Up
+  [FOLLOW_UP]: [FOLLOW_UP, 4], // Follow Up > Follow Up (MAX_FOLLOW_UP_REPEATS times) or Site Visit Fixed
+  4: [SITE_VISIT_DONE], // Site Visit Fixed > Site Visit Done
+  [SITE_VISIT_DONE]: [7, 6], // Site Visit Done > Closed or Dead
+  // F2F is not one of the steps. These only let an RM finish a lead that is already there.
+  8: [9], // F2F Fixed > F2F Done
+  9: [7, 6], // F2F Done > Closed or Dead
+};
+
+// The order of the statuses, to sort the dropdown and to see when a lead moves back.
 const STAGE_BY_ID = {
   1: 1, // New
   2: 2, // In process
@@ -36,12 +45,19 @@ export function statusStage(status) {
   return STAGE_BY_ID[status?.lead_status_id];
 }
 
-// Only Follow Up can be saved again and again, because customers change the date
-// and time. A status outside the flow is not restricted.
-export function canMoveStatus(from, to) {
-  if (Number(from?.lead_status_id) === FOLLOW_UP && Number(to?.lead_status_id) === FOLLOW_UP) return true;
+// The statuses an RM can choose next. followUpRepeats: how many times RMs have
+// already saved this lead as Follow Up again.
+export function rmNextStatusIds(from, followUpRepeats = 0) {
+  // Data Calling is a starting status, like New
+  const fromId = statusStage(from) === 1 ? 1 : from?.lead_status_id;
+  const nextIds = RM_NEXT_STATUS_IDS[fromId] ?? [];
+  return followUpRepeats < MAX_FOLLOW_UP_REPEATS ? nextIds : nextIds.filter((id) => id !== FOLLOW_UP);
+}
+
+// Saving the same status again is not moving back.
+export function movesBack(from, to) {
+  if (from?.lead_status_id === to?.lead_status_id) return false;
   const fromStage = statusStage(from);
   const toStage = statusStage(to);
-  if (!fromStage || !toStage) return true;
-  return toStage > fromStage;
+  return Boolean(fromStage && toStage && toStage <= fromStage);
 }

@@ -13,11 +13,12 @@ export async function getAllowedUserIds() {
   return [session.user_id, ...members.map((m) => m.member_id)];
 }
 
-// Customer phone numbers are for Super Admin and Admin only.
+// In lists and reports, customer phone numbers are for Super Admin and Admin only.
+// The lead form shows them to everyone who may open the lead.
 export const canSeePhones = () => getSessionFromToken()?.role_id <= 2;
 
-// Use on every lead sent to the website: takes one lead or a list, and leaves the
-// phone numbers out for everyone who may not see them.
+// Use on every lead sent to the website, except to the lead form: takes one lead or
+// a list, and leaves the phone numbers out for everyone who may not see them.
 export function withoutPhones(leads) {
   if (!leads || canSeePhones()) return leads;
   if (Array.isArray(leads)) return leads.map(withoutPhones);
