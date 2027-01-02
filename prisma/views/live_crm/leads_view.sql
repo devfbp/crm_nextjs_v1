@@ -1,6 +1,5 @@
 SELECT
   `l`.`lead_id` AS `lead_id`,
-  `l`.`lead_number` AS `lead_number`,
   `l`.`customer_name` AS `customer_name`,
   `l`.`rm_user_id` AS `rm_user_id`,
   `u`.`name` AS `assigned_to`,

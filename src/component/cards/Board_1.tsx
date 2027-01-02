@@ -58,7 +58,7 @@ const Board1 = (props: { activeTab: number; setActiveTab: (tab: number) => void 
       label: "Total Revenue Generated",
       icon: "fa-indian-rupee-sign",
       tone: "warning",
-      text: TotalRevenue.toLocaleString('en-US', { style: 'currency', currency: 'INR' }),
+      text: TotalRevenue?.toLocaleString('en-US', { style: 'currency', currency: 'INR' }),
     },
   ];
 

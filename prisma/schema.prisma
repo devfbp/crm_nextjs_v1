@@ -118,7 +118,6 @@ model lead_status {
 
 model lead {
   lead_id            Int       @id @default(autoincrement())
-  lead_number        String?   @unique(map: "uq_lead_number") @db.VarChar(200)
   customer_name      String?   @db.VarChar(200)
   mobile_no          String?   @db.VarChar(200)
   email_id           String?   @db.VarChar(200)
@@ -142,14 +141,6 @@ model lead {
   modified_by        Int?
   company_id         Int       @default(0)
   flag               Int       @default(0)
-
-  @@index([rm_user_id, flag, lead_status_id], map: "idx_lead_rm_flag_status")
-  @@index([flag, lead_status_id], map: "idx_lead_flag_status")
-  @@index([modified_at, lead_id(sort: Desc)], map: "idx_lead_list_order")
-  @@index([flag, schedule_date], map: "idx_lead_flag_schedule")
-  @@index([rm_user_id, schedule_date_time], map: "idx_lead_rm_schedule_dt")
-  @@index([project_id], map: "idx_lead_project")
-  @@index([created_at], map: "idx_lead_created_at")
 }
 
 model lead_status_entry {
@@ -166,11 +157,6 @@ model lead_status_entry {
   modified_by     Int?
   company_id      Int       @default(0)
   flag            Int       @default(0)
-
-  @@index([lead_id], map: "idx_lse_lead")
-  @@index([created_at], map: "idx_lse_created_at")
-  @@index([rm_user_id, created_at], map: "idx_lse_rm_created")
-  @@index([to_status_id, rm_user_id], map: "idx_lse_to_status")
 }
 
 model project {
@@ -270,7 +256,6 @@ model user_team_member {
   user                user      @relation(fields: [member_id], references: [user_id], onUpdate: Restrict, map: "user_team_member_ibfk_1")
 
   @@index([member_id], map: "member_id")
-  @@index([leader_id, flag], map: "idx_utm_leader")
 }
 
 model website_leads {
@@ -288,19 +273,6 @@ model website_leads {
   modified_by     Int?
   company_id      Int       @default(0)
   flag            Int       @default(0)
-}
-
-model lead_docs {
-  lead_doc_id   Int       @id @default(autoincrement())
-  lead_doc_name String    @db.VarChar(200)
-  lead_id       Int
-  file_path     String?   @db.VarChar(200)
-  created_at    DateTime? @db.DateTime(0)
-  created_by    Int?
-  modified_at   DateTime? @db.DateTime(0)
-  modified_by   Int?
-  company_id    Int       @default(0)
-  flag          Int       @default(0)
 }
 
 view lead_status_entry_view {
@@ -324,7 +296,6 @@ view lead_status_entry_view {
 
 view leads_view {
   lead_id         Int       @default(0)
-  lead_number     String?   @db.VarChar(200)
   customer_name   String?   @db.VarChar(200)
   rm_user_id      Int
   assigned_to     String    @db.VarChar(200)

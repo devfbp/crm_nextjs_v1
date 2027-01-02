@@ -97,7 +97,7 @@ const InputForm: React.FC<InputFormProps> = ({ records }) => {
   const [sitePhoto, setSitePhoto] = useState<File | null>(null);
 
   // Phone numbers are for admins only: the API does not send them to anyone else
-  const showPhones = submitConfig.action === 1 || accessMenuRole(1);
+  const showPhones = true; //submitConfig.action === 1 || accessMenuRole(1);
 
   // Asked when the lead moves to Site Visit Done, not on later updates in that
   // status. Required for RMs, optional for admins (the API has the same rule).
