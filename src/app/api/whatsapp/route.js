@@ -4,6 +4,9 @@ import { requireInternal } from "../session";
 export async function POST(request) {
   const denied = requireInternal(request);
   if (denied) return denied;
+  if (process.env.WHATSAPP_API_ENABLED !== "0") {
+    return Response.json({ success: false, message: "WhatsApp API is disabled." }, { status: 503 });
+  }
   try {
     const req = await request.json();
     const lead = req.lead;
