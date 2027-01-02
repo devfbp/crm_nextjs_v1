@@ -516,7 +516,7 @@ const sendEmailNotification = async (lead) => {
       <td>` + lead.customer_name + `</td>
       <td>` + lead.mobile_no + `</td>
       <td>` + lead.email_id + `</td>
-      <td><a href="` + process.env.NEXT_PUBLIC_BASE_URL + `/lead/` + lead.lead_id + `/edit">View Lead</a></td>
+      <td><a href="` + process.env.NEXT_PUBLIC_BASE_URL + `/leads/` + lead.lead_id + `/edit">View Lead</a></td>
     </tr>
   </table>
   <p>Thank you for being part of our community!</p>`

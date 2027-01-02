@@ -41,7 +41,9 @@ export async function handleLogin(request) {
       httpOnly: true,
       // secure: process.env.NODE_ENV === 'production',
       secure: false,
-      sameSite: "strict",
+      // "strict" left the cookie out when a link in an email was clicked, so it asked to log in again.
+      // "lax" sends it when a link is opened, but still not with requests made by other websites.
+      sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 24, // 24 hours, like the token
     });

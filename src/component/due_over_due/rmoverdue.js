@@ -5,6 +5,7 @@ import PaginationSection from "../PaginationSection";
 import "../lead-manage/Leads.scss";
 import { useState, useEffect, useMemo } from "react";
 import Loader from "@/component/Loader";
+import { openReportLeads } from "@/component/utils/lead-filters";
 export default function RmDue(props) {
   const filters = props.filters || {
     from_date: "",
@@ -94,14 +95,7 @@ export default function RmDue(props) {
     fetchData(filters);
   }, [filters]);
 
-  const handleViewLeads = (rm_user_id) => {
-    const leadIds = rmLeadArray[rm_user_id] || [];
-    const leadIdsString = leadIds.join(',');
-    localStorage.setItem("report_lead_ids", leadIdsString);
-    localStorage.setItem("report_view", "1");
-    const url = `/leads`;
-    window.location.href = url;
-  }
+  const handleViewLeads = (rm_user_id) => openReportLeads(rmLeadArray[rm_user_id]);
 
   return (
     <>

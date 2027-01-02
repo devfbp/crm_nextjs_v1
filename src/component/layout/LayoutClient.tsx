@@ -33,9 +33,11 @@ const Layout = ({ children, session }: Props) => {
 
   useEffect(() => {
     // These two are for people who cannot log in
-    if (["/forgot-password", "/update-password"].includes(pathname)) return;
+    if (["/login", "/forgot-password", "/update-password"].includes(pathname)) return;
     if (!session?.user_id || !session?.role_id) {
-      router.push("/login");
+      // The login page opens this page again afterwards, for example a lead from an email
+      const page = window.location.pathname + window.location.search;
+      router.push(page === "/" ? "/login" : `/login?next=${encodeURIComponent(page)}`);
     }
   }, [session, router, pathname]);
 

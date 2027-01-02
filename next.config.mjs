@@ -24,6 +24,10 @@ const nextConfig = {
         // Only bundle the components a page really uses
         optimizePackageImports: ['react-bootstrap', 'recharts', 'react-date-range'],
     },
+    async redirects() {
+        // Older emails link to /lead/123/edit
+        return [{ source: '/lead/:id/edit', destination: '/leads/:id/edit', permanent: true }];
+    },
     async headers() {
         // Let browsers keep images and icon fonts instead of re-checking each one
         // on every page. (style.css is bundled and versioned by Next itself.)

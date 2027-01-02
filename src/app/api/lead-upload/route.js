@@ -259,7 +259,7 @@ const sendLeadsEmail = async (to_email, leads) => {
       <td>${escapeHtml(lead.customer_name)}</td>
       <td>${escapeHtml(lead.mobile_no)}</td>
       <td>${escapeHtml(lead.email_id)}</td>
-      <td><a href="${process.env.NEXT_PUBLIC_BASE_URL}/lead/${lead.lead_id}/edit">View Lead</a></td>
+      <td><a href="${process.env.NEXT_PUBLIC_BASE_URL}/leads/${lead.lead_id}/edit">View Lead</a></td>
     </tr>`
     )
     .join("");

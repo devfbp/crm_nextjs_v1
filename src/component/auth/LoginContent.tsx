@@ -2,9 +2,20 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Footer from "../footer/Footer";
-import { useRouter } from 'next/navigation';
 import { toast } from "react-toastify";
 import { clearApiCache } from "../utils/api-cache";
+
+// The page that asked for the login (?next=...), only when it is a page of this website.
+const pageAfterLogin = () => {
+  const next = new URLSearchParams(window.location.search).get("next");
+  if (!next) return "/";
+  try {
+    const url = new URL(next, window.location.origin);
+    return url.origin === window.location.origin && url.pathname !== "/login" ? url.href : "/";
+  } catch {
+    return "/";
+  }
+};
 
 const LoginContent3 = () => {
   const [username, setUsername] = useState('');
@@ -12,7 +23,6 @@ const LoginContent3 = () => {
   const [showError, setShowError] = useState(false);
   const [remember, setRemember] = useState(false);
 
-  const router = useRouter();
   const [passwordVisible, setPasswordVisible] = useState<boolean>(false);
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -37,8 +47,7 @@ const LoginContent3 = () => {
       localStorage.removeItem("remember_token");
       sessionStorage.removeItem("remember_token");
       clearApiCache();
-      router.replace('/');
-      router.refresh();
+      window.location.replace(pageAfterLogin());
     } else if (res.status === 401) {
       toast.error("Invalid Username and Password.");
     } else {

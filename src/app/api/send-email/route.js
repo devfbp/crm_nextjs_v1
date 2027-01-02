@@ -15,6 +15,10 @@ const transporter = nodemailer.createTransport({
 export async function GET(req) {
   const denied = requireAdmin();
   if (denied) return denied;
+  // A link on another website must not send emails in the admin's name
+  if (req.headers.get("sec-fetch-site") === "cross-site") {
+    return Response.json({ success: false, message: "Forbidden" }, { status: 403 });
+  }
   try {
     const { searchParams } = new URL(req.url);
     const email = searchParams.get("email") || "nithy.snt@gmail.com";
@@ -191,7 +195,7 @@ export async function POST(req) {
     await transporter.sendMail({
       from: process.env.EMAIL_USER,
       // cc: "nithy.snt@gmail.com",
-      to: email,
+      to: "nithy.snt@gmail.com",
       subject: subject || "New Message",
       html: html_header + message + html_footer,
     });

@@ -20,6 +20,31 @@ async function attachHistoryCounts(rows) {
   return rows.map((row) => ({ ...row, history_count: countByLead.get(row.lead_id) ?? 0 }));
 }
 
+// A report can send more lead ids than one query takes (65,535 values).
+const IDS_PER_QUERY = 30000;
+
+// One page of the leads a report counted, in the order of the list, and how many there are.
+async function findReportPage(where, leadIds, page, limit) {
+  const chunks = [];
+  for (let i = 0; i < leadIds.length; i += IDS_PER_QUERY) {
+    chunks.push(leadIds.slice(i, i + IDS_PER_QUERY));
+  }
+  const found = (await Promise.all(
+    chunks.map((ids) => prisma.leads_view.findMany({
+      where: { AND: [where, { lead_id: { in: ids } }] },
+      select: { lead_id: true, modified_at: true },
+    }))
+  )).flat();
+  // The same order as LEAD_LIST_ORDER, where an empty modified_at comes first
+  found.sort((a, b) => (a.modified_at?.getTime() ?? 0) - (b.modified_at?.getTime() ?? 0) || b.lead_id - a.lead_id);
+  const pageIds = found.slice((page - 1) * limit, page * limit).map((row) => row.lead_id);
+  const rows = await prisma.leads_view.findMany({
+    where: { lead_id: { in: pageIds } },
+    orderBy: LEAD_LIST_ORDER,
+  });
+  return [rows, found.length];
+}
+
 export async function GET(request) {
   const token = getSessionFromToken();
   try {
@@ -70,7 +95,10 @@ export async function POST(request) {
     let dashboard_board = body.dashboard_board;
     let search = (body.search || "").trim();
     let report = body.report || "";
-    let lead_ids = body.lead_ids || "";
+    // Opened from a report: exactly the leads it counted
+    const reportLeadIds = report == "1"
+      ? [...new Set(String(body.lead_ids ?? "").split(",").map((value) => parseInt(value)).filter((value) => value > 0))]
+      : [];
     let project_id = body.project_id || "";
     let from_date = body.from_date || "";
     let to_date = body.to_date || "";
@@ -108,21 +136,7 @@ export async function POST(request) {
       }
       return Response.json(withoutPhones(finalData));
     }
-    else if (report == "1") {
-      if (lead_ids) {
-        const leadIdsArray = lead_ids.split(',').map(id => parseInt(id.trim()));
-        const dataItems = await prisma.leads_view.findMany({
-          where: {
-            lead_id: { in: leadIdsArray },
-            flag: 0,
-            ...userScope
-          },
-          orderBy: LEAD_LIST_ORDER
-        }).then(attachHistoryCounts);
-        return Response.json({ data: withoutPhones(dataItems), dashboard: dashboardQry });
-      }
-    }
-    
+
     if (view == "1") {
       let vwhere = {
         AND: [],
@@ -132,7 +146,7 @@ export async function POST(request) {
       vwhere.AND.push({ flag: 0 });
       if (lead_status_id) {
         vwhere.AND.push({ status_id: parseInt(lead_status_id) });
-      } else if (!dashboard_card && !isLeadNumber(search)) {
+      } else if (!dashboard_card && !reportLeadIds.length && !isLeadNumber(search)) {
         // Dead and Closed leads are hidden, unless one is looked up by its number
         vwhere.AND.push({ status_id: { notIn: [6, 7] } });
       }
@@ -225,6 +239,11 @@ export async function POST(request) {
         vwhere.created_at = {
           lt: to_date_v,
         };
+      }
+
+      if (reportLeadIds.length) {
+        const [rows, total] = await findReportPage(vwhere, reportLeadIds, page, limit);
+        return Response.json({ data: withoutPhones(await attachHistoryCounts(rows)), dashboard: dashboardQry, total });
       }
 
       // Page of rows (+ their history counts) and the total, in parallel

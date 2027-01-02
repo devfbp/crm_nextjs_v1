@@ -39,10 +39,12 @@ export async function getLeadsByRm(view, where) {
     `SELECT rm_user_id, ${nameColumn} AS name, COUNT(*) AS total, JSON_ARRAYAGG(lead_id) AS lead_ids
      FROM ${view}
      WHERE ${toSql(where, values)}
-     GROUP BY rm_user_id, ${nameColumn}
-     ORDER BY total DESC`,
+     GROUP BY rm_user_id, ${nameColumn}`,
     ...values
   );
+  // Sorted here and not with ORDER BY: MySQL would sort the long lead id lists along with the
+  // totals, and stops with "Out of sort memory" when one RM has tens of thousands of leads.
+  groups.sort((a, b) => Number(b.total) - Number(a.total));
 
   const rmLeadArray = [];
   const data = groups.map((group) => {

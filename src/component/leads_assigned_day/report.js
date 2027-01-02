@@ -5,6 +5,7 @@ import "../lead-manage/Leads.scss";
 import DatePicker from "react-datepicker";
 import { useState, useEffect, useMemo } from "react";
 import Loader from "@/component/Loader";
+import { openReportLeads } from "@/component/utils/lead-filters";
 export default function LeadsAssignedDay() {
   const [filters, setFilters] = useState({
     from_date: "",
@@ -28,14 +29,7 @@ export default function LeadsAssignedDay() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [rmLeadArray, setRmLeadArray] = useState([]);
-  const handleViewLeads = (rm_user_id) => {
-    const leadIds = rmLeadArray[rm_user_id] || [];
-    const leadIdsString = leadIds.join(',');
-    localStorage.setItem("report_lead_ids", leadIdsString);
-    localStorage.setItem("report_view", "1");
-    const url = `/leads`;
-    window.location.href = url;
-  }
+  const handleViewLeads = (rm_user_id) => openReportLeads(rmLeadArray[rm_user_id]);
   // Apply Filters Locally
   const filteredData = useMemo(() => {
     return dataList.filter((d) => {

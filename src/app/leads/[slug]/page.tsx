@@ -7,7 +7,7 @@ import { isLeadNumber } from "@/app/api/lead-number";
 
 // Short link to a lead: /leads/2027_JAN_007 opens /leads/<lead_id>/edit
 export default async function Page({ params }: { params: { slug: string } }) {
-    if (!getSessionFromToken()?.user_id) redirect("/login");
+    if (!getSessionFromToken()?.user_id) redirect(`/login?next=${encodeURIComponent(`/leads/${params.slug}`)}`);
 
     if (isLeadNumber(params.slug)) {
         // Only leads this user may open, like everywhere else

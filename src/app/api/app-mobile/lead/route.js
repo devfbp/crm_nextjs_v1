@@ -392,7 +392,7 @@ export async function PUT(request) {
         </tr>
         <tr>
           <td>` + (updatedlead.lead_number || updatedlead.lead_id) + `</td>
-          <td><a href="` + process.env.NEXT_PUBLIC_BASE_URL + `/lead/` + updatedlead.lead_id + `/edit">View Lead</a></td>
+          <td><a href="` + process.env.NEXT_PUBLIC_BASE_URL + `/leads/` + updatedlead.lead_id + `/edit">View Lead</a></td>
         </tr>
       </table>
 
